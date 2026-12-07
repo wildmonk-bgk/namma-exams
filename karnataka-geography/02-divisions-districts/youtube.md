@@ -11,7 +11,7 @@ In this class:
 - The administrative ladder: state, 4 divisions, 31 districts, 240 taluks, hoblis, villages
 - Belagavi, Bengaluru, Kalaburagi and Mysuru divisions with every district and HQ
 - 19 to 31: districts created in 1986, 1997, 2007, 2009–10 and 2021
-- Renamed in 2014 and 2025 (Bengaluru South, Bengaluru North)
+- Renamed in 2014 and 2025 (Bengaluru South)
 - Largest, smallest, most and least populous districts
 - Which districts touch Goa, Maharashtra, Telangana, Andhra Pradesh, Tamil Nadu and Kerala
 - BBMP to Greater Bengaluru Authority: 5 city corporations (2025)
@@ -25,7 +25,7 @@ Subscribe: https://www.youtube.com/@namma-exams
 Map source: Survey of India, Government of India. State and district boundaries: DataMeet India community (CC BY); Vijayanagara district © OpenStreetMap contributors (ODbL).
 
 ## Tags
-Karnataka districts, ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು, Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, KAS mains, 31 districts of Karnataka, Karnataka revenue divisions, Belagavi division, Kalaburagi division, Mysuru division, Bengaluru division, Vijayanagara district, Bengaluru South district, Bengaluru North district, Greater Bengaluru Authority, district headquarters Karnataka, Karnataka taluks, FDA SDA geography, PSI geography, Karnataka GK, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
+Karnataka districts, ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು, Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, KAS mains, 31 districts of Karnataka, Karnataka revenue divisions, Belagavi division, Kalaburagi division, Mysuru division, Bengaluru division, Vijayanagara district, Bengaluru South district, Greater Bengaluru Authority, district headquarters Karnataka, Karnataka taluks, FDA SDA geography, PSI geography, Karnataka GK, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
 
 ## Hashtags
 #KAS #KarnatakaDistricts #NammaExams
