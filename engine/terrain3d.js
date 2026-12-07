@@ -92,6 +92,7 @@
   .t3-tag.region small { color: rgba(255,255,255,.9); }
   .t3-tag.quiz { background: #FFD000; font-size: 24px; padding: 5px 14px; }
   .t3-tag.plain { background: rgba(255,255,255,.92); }
+  .t3-tag.district { background: rgba(255,255,255,.8); color: #4527A0; font-size: 16px; font-weight: 700; padding: 1px 8px 2px; border-radius: 7px; box-shadow: 0 1px 4px rgba(0,0,0,.18); transform: translate(-50%, -50%); }
   .t3-tag.sea { background: transparent; box-shadow: none; color: #fff; font-size: 22px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
   .t3-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 40px; white-space: nowrap; font: 600 14px var(--font); color: rgba(20,33,61,.6); pointer-events: none; animation: t3hint 5s ease forwards; }
   @keyframes t3hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
@@ -99,7 +100,7 @@
   document.head.append(css);
 
   /* ---------- GL setup (one shared canvas) ---------- */
-  let gl, canvas, ov, octx, ready = false, progT, progW, progP, meshBuf, idxBuf, idxCount, idxType, wallBuf, partBuf;
+  let gl, canvas, ov, octx, ready = false, progT, progW, progP, progL, lineInner = null, lineOuter = null, meshBuf, idxBuf, idxCount, idxType, wallBuf, partBuf;
   const tex = { a: null, b: null, cache: {} };
   let svgText = null;
 
@@ -145,6 +146,20 @@
     void main(){ vec2 c = gl_PointCoord - 0.5; float a;
       if (v_k.x > 0.5) { a = smoothstep(0.5, 0.1, length(c)) * 0.6 * v_k.y; gl_FragColor = vec4(vec3(0.97), a); }
       else { a = smoothstep(0.07, 0.0, abs(c.x)) * (0.5 - c.y) * 0.9 * v_k.y; gl_FragColor = vec4(0.62, 0.78, 1.0, a); } }`;
+
+  const VS_L = `attribute vec3 a_p; attribute vec3 a_q; attribute vec2 a_se; uniform mat4 u_mvp; uniform float u_exag, u_w, u_asp;
+    varying float v_z;
+    void main(){ vec4 cp = u_mvp * vec4(a_p.x, a_p.y * u_exag + 0.04 * u_exag, a_p.z, 1.0);
+      vec4 cq = u_mvp * vec4(a_q.x, a_q.y * u_exag + 0.04 * u_exag, a_q.z, 1.0);
+      v_z = a_p.z;
+      vec2 sp = cp.xy / max(cp.w, 0.001), sq = cq.xy / max(cq.w, 0.001);
+      vec2 d = (sq - sp) * vec2(u_asp, 1.0); float l = length(d); d = l > 0.0 ? d / l : vec2(1.0, 0.0);
+      if (a_se.y > 0.5) d = -d;
+      vec2 n = vec2(-d.y, d.x); n.x /= u_asp;
+      cp.xy += n * a_se.x * u_w * cp.w;
+      gl_Position = cp; }`;
+  const FS_L = `precision mediump float; uniform vec4 u_col; uniform float u_cut; varying float v_z;
+    void main(){ if (v_z > u_cut) discard; gl_FragColor = u_col; }`;
 
   function compile(vs, fs) {
     const p = gl.createProgram();
@@ -204,9 +219,50 @@
       wallBuf = gl.createBuffer(); partBuf = gl.createBuffer();
       progT = compile(VS_T, FS_T); progW = compile(VS_W, FS_W); progP = compile(VS_P, FS_P);
       tex.a = gl.createTexture(); tex.b = gl.createTexture();
+      progL = compile(VS_L, FS_L);
+      if (!window.KA_DISTRICTS) await new Promise(res => { const sc = document.createElement('script'); sc.src = new URL('assets/maps/karnataka-districts.js', ROOT); sc.onload = sc.onerror = res; document.head.append(sc); });
+      buildDistrictLines();
       ready = true;
     })();
     return loading;
+  }
+
+  /* ---------- district boundaries: ribbons a fixed number of pixels wide, following the relief ---------- */
+  function buildDistrictLines() {
+    const D = window.KA_DISTRICTS; if (!D) return;
+    const mk = outerOnly => {
+      const v = [], idx = [];
+      const sg = D.segs;
+      for (let k = 0; k < sg.length; k += 6) {
+        const outer = sg[k + 4] === 0 || sg[k + 5] === 0;
+        if (outer !== outerOnly) continue;
+        const x1 = sg[k], z1 = sg[k + 1], x2 = sg[k + 2], z2 = sg[k + 3];
+        const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 1.2));
+        for (let i = 0; i < n; i++) {
+          const ax = x1 + (x2 - x1) * i / n, az = z1 + (z2 - z1) * i / n, bx = x1 + (x2 - x1) * (i + 1) / n, bz = z1 + (z2 - z1) * (i + 1) / n;
+          const ah = hAt(ax, az) / 1000, bh = hAt(bx, bz) / 1000, base = v.length / 8;
+          v.push(ax, ah, az, bx, bh, bz, -1, 0, ax, ah, az, bx, bh, bz, 1, 0, bx, bh, bz, ax, ah, az, -1, 1, bx, bh, bz, ax, ah, az, 1, 1);
+          idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        }
+      }
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+      return { vb, ib, n: idx.length };
+    };
+    lineInner = mk(false); lineOuter = mk(true);
+  }
+  function drawLines(L, MVP, w, h, px, col) {
+    if (!L || !L.n) return;
+    const P = progL; gl.useProgram(P.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, L.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, L.ib);
+    gl.enableVertexAttribArray(P.loc.a_p); gl.vertexAttribPointer(P.loc.a_p, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(P.loc.a_q); gl.vertexAttribPointer(P.loc.a_q, 3, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(P.loc.a_se); gl.vertexAttribPointer(P.loc.a_se, 2, gl.FLOAT, false, 32, 24);
+    gl.uniformMatrix4fv(P.loc.u_mvp, false, MVP); gl.uniform1f(P.loc.u_exag, cam.exag);
+    gl.uniform1f(P.loc.u_w, px / h); gl.uniform1f(P.loc.u_asp, w / h); gl.uniform1f(P.loc.u_cut, cutZ);
+    gl.uniform4f(P.loc.u_col, ...col);
+    gl.drawElements(gl.TRIANGLES, L.n, gl.UNSIGNED_INT, 0);
+    gl.disableVertexAttribArray(P.loc.a_q); gl.disableVertexAttribArray(P.loc.a_se);
   }
 
   /* ---------- drapes: map layers painted onto the relief ----------
@@ -280,7 +336,6 @@
       }
     }
     const lines = [];
-    if (tok.includes('districts')) lines.push('districts');
     if (tok.includes('outline')) lines.push('outline');
     if (lines.length) c.drawImage(await svgImage(lines, `[data-layer="districts"]{stroke:#FFFFFF;stroke-width:1.1;stroke-opacity:.85;opacity:1} [data-layer="outline"]{stroke:#14213D;stroke-width:2.4}`), 0, 0, Wd, Hd);
     tex.cache[spec] = cv;
@@ -299,7 +354,7 @@
   let host = null, scene = null, step = 0, raf = 0, last = 0, time = 0;
   const cam = { x: 400, z: 470, d: 900, yaw: 0, pitch: 45, exag: 8 };
   let tween = null, mix = 1, curSpec = null, pendingSpec = null, idle = 0, cutZ = 1e9, cutGoal = 1e9;
-  let tags = [], rain = null, userMoved = false;
+  let tags = [], dtags = [], rain = null, userMoved = false;
 
   function camGoal(c) {
     const f = c.at ? feature(c.at) : null;
@@ -307,11 +362,11 @@
     return { x, z, d: c.dist ?? cam.d, yaw: c.yaw ?? cam.yaw, pitch: c.pitch ?? cam.pitch, exag: c.exag ?? cam.exag };
   }
   function stateAt(n) {   // cumulative settings up to step n
-    const s = { cam: { ...scene.cam }, drape: scene.drape || 'cover+districts+outline', rain: !!scene.rain, cut: scene.cut ?? null, spin: scene.spin ?? 0, flows: scene.flows || [], roads: [] };
+    const s = { cam: { ...scene.cam }, drape: scene.drape || 'cover+outline', districts: scene.districts, rain: !!scene.rain, cut: scene.cut ?? null, spin: scene.spin ?? 0, flows: scene.flows || [], roads: [] };
     for (let i = 1; i <= n; i++) {
       const st = scene.steps?.[i]; if (!st) continue;
       if (st.cam) s.cam = { ...s.cam, ...st.cam };
-      for (const k of ['drape', 'rain', 'cut', 'spin', 'flows']) if (st[k] !== undefined) s[k] = st[k];
+      for (const k of ['drape', 'rain', 'cut', 'spin', 'flows', 'districts', 'districtNames']) if (st[k] !== undefined) s[k] = st[k];
     }
     s.roads = (scene.roads || []).filter(r => (r.step ?? 0) <= n);
     return s;
@@ -334,8 +389,13 @@
       t.el.classList.toggle('on', on); t.on = on;
     });
   }
+  let drapeDone = Promise.resolve();
   async function setDrape(spec, instant) {
     pendingSpec = spec;
+    let fin; drapeDone = new Promise(r => { fin = r; });
+    try { await setDrape2(spec, instant); } finally { fin(); }
+  }
+  async function setDrape2(spec, instant) {
     if (spec === curSpec) return;
     const cv = await drape(spec);
     if (pendingSpec !== spec) return;
@@ -364,6 +424,13 @@
   function buildTags() {
     host.querySelector('.t3-tags')?.remove();
     const box = document.createElement('div'); box.className = 't3-tags'; host.append(box);
+    dtags = [];
+    if (scene.districts !== false && window.KA_DISTRICTS) {
+      for (const [name, x, z] of window.KA_DISTRICTS.labels) {
+        const el = document.createElement('div'); el.className = 't3-tag district on'; el.textContent = name; box.append(el);
+        dtags.push({ el, x, z, name });
+      }
+    }
     tags = (scene.labels || []).map(def => {
       const f = def.ref ? feature(def.ref) : { at: def.at };
       const el = document.createElement('div');
@@ -429,6 +496,17 @@
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.b); gl.uniform1i(T.loc.u_tb, 1);
     gl.drawElements(gl.TRIANGLES, idxCount, idxType, 0);
     gl.disableVertexAttribArray(T.loc.a_h); gl.disableVertexAttribArray(T.loc.a_g);
+
+    // district boundaries (on by default; scene option districts: false hides them)
+    if (scene.districts !== false && s.districts !== false) {
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -8); gl.depthMask(false);
+      drawLines(lineInner, MVP, w, h, 3.6 * dpr, [0.08, 0.13, 0.24, 0.45]);
+      drawLines(lineInner, MVP, w, h, 1.7 * dpr, [1, 1, 1, 0.95]);
+      drawLines(lineOuter, MVP, w, h, 4.2 * dpr, [1, 1, 1, 0.7]);
+      drawLines(lineOuter, MVP, w, h, 2.6 * dpr, [0.08, 0.13, 0.24, 1]);
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
+    }
 
     // cut face
     if (cutZ < 5e8) {
@@ -552,6 +630,25 @@
       }
       placed.push(v);
     }
+    // district names: only where they fit (never over a feature label, a caption card or another name)
+    const showD = scene.districts !== false && s.districts !== false && s.districtNames !== false && scene.districtNames !== false;
+    const dPlaced = [];
+    for (const d of dtags) {
+      let ok = showD && d.z <= cutZ + 3;
+      let p = ok && proj(d.x, hAt(d.x, d.z) / 1000 * cam.exag, d.z);
+      if (ok && p) {
+        const dw = d.el.offsetWidth / css * dpr + 8 * dpr, dh = d.el.offsetHeight / css * dpr + 6 * dpr, m = 12 * dpr;
+        const L = p[0] - dw / 2, R = p[0] + dw / 2, T = p[1] - dh / 2, B = p[1] + dh / 2;
+        if (L < m || R > w - m || T < m || B > h - m) ok = false;
+        const hit = (o) => R > o.l && L < o.r && B > o.t && T < o.b;
+        if (ok && keep.some(hit)) ok = false;
+        if (ok && placed.some(v => hit({ l: v.tx - v.wpx / 2 - 6 * dpr, r: v.tx + v.wpx / 2 + 6 * dpr, t: v.ty - v.hpx - 6 * dpr, b: v.ty + 6 * dpr }) || (Math.abs(v.x - p[0]) < dw / 2 && p[1] > v.ty && p[1] - dh / 2 < v.y))) ok = false;
+        if (ok && dPlaced.some(hit)) ok = false;
+        if (ok) { dPlaced.push({ l: L, r: R, t: T, b: B }); d.el.style.left = (p[0] / dpr * css) + 'px'; d.el.style.top = (p[1] / dpr * css) + 'px'; }
+      } else ok = false;
+      d.el.style.visibility = ok ? 'visible' : 'hidden';
+    }
+
     for (const v of placed) {
       const top = v.ty;   // bottom edge of the tag
       if (v.tg.stem) {
@@ -640,6 +737,18 @@
     show(el, n = 0) { return mount(el, n); },   // standalone pages (thumbnails, notes)
     get ready() { return ready; }, stats,
     renderNow() { if (host) frame(performance.now()); },
+    /* Render a scene into still images inside el (for the notes PDF): several figures on one page, one at a time. */
+    async capture(el, n = 0) {
+      await mount(el, n); await drapeDone; mix = 1;
+      for (let i = 0; i < 3; i++) frame(performance.now());
+      const a = new Image(), b = new Image();
+      a.src = canvas.toDataURL('image/png'); b.src = ov.toDataURL('image/png');
+      for (const im of [a, b]) { im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; }
+      const tagsEl = el.querySelector('.t3-tags'), keepTags = tagsEl && tagsEl.cloneNode(true);
+      unmount(); canvas.remove(); ov.remove(); el.querySelector('.t3-hint')?.remove();
+      el.prepend(a); a.after(b); if (keepTags) el.append(keepTags);
+      await Promise.all([a, b].map(im => im.decode().catch(() => {})));
+    },
     settle() { if (!host) return; if (tween) { Object.assign(cam, tween.to); tween = null; } mix = 1; cutZ = cutGoal; (scene.roads || []).forEach(r => { r._t = 9; }); frame(performance.now()); },
   };
 })();
