@@ -42,6 +42,8 @@
   .legend li.total::before { display: none; }
   .legend li.num::before { content: attr(data-n); width: 40px; height: 40px; border-radius: 50%; margin: 0 2px 0 0; display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 800; }
   .legend.tight { gap: 10px; font-size: 27px; }
+  .legend.two { gap: 6px; font-size: 25px; }
+  .legend.two li.num::before { width: 32px; height: 32px; font-size: 18px; }
   .legend.tight li.num::before { width: 34px; height: 34px; font-size: 19px; }
 
   /* Division zoom: the frame has the map's own aspect (799:933), so percentages address map points */
@@ -354,12 +356,32 @@
         <div class="card pop" data-step="1"><small>Exclave inside Maharashtra</small><b>Dhamne S. Bailur</b><span>a Belagavi village surrounded by Kolhapur's Chandgad taluk</span></div>
         <div class="card pop" data-step="2"><small>Exclave and northernmost point</small><b>Chondimukhed</b><span>Aurad taluk, Bidar · inside Maharashtra</span></div>
         <div class="card pop" data-step="3"><small>Almost an exclave</small><b>Pavagada taluk</b><span>Tumakuru · surrounded by Andhra Pradesh, joined by a narrow strip</span></div>
-        <div class="card pop" data-step="4"><small>City corporations</small><b>10 + 5</b><span>10 across the state · 5 in Greater Bengaluru (2025)</span></div>
       </div>
     </div>
   </section>
 
-  <!-- 15. Officers -->
+  <!-- 15. City corporations -->
+  <section class="slide map" data-label="City corporations">
+    <h2>City corporations <span class="kn">(ಮಹಾನಗರ ಪಾಲಿಕೆಗಳು)</span> · 10 + 5</h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 corporations@0"></div>
+      <ul class="legend tight two">
+        <li class="num" data-n="1" data-step="1" style="--c:var(--c1)"><span>Kalaburagi</span></li>
+        <li class="num" data-n="2" data-step="2" style="--c:var(--c1)"><span>Vijayapura</span></li>
+        <li class="num" data-n="3" data-step="3" style="--c:var(--c1)"><span>Belagavi</span></li>
+        <li class="num" data-n="4" data-step="4" style="--c:var(--c1)"><span>Hubballi-Dharwad</span></li>
+        <li class="num" data-n="5" data-step="5" style="--c:var(--c1)"><span>Ballari</span></li>
+        <li class="num" data-n="6" data-step="6" style="--c:var(--c1)"><span>Davanagere</span></li>
+        <li class="num" data-n="7" data-step="7" style="--c:var(--c1)"><span>Shivamogga</span></li>
+        <li class="num" data-n="8" data-step="8" style="--c:var(--c1)"><span>Tumakuru</span></li>
+        <li class="num" data-n="9" data-step="9" style="--c:var(--c5)"><span>Bengaluru · 5 corporations<span class="kn">Central, East, West, North, South · 2025</span></span></li>
+        <li class="num" data-n="10" data-step="10" style="--c:var(--c1)"><span>Mangaluru</span></li>
+        <li class="num" data-n="11" data-step="11" style="--c:var(--c1)"><span>Mysuru</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 16. Officers -->
   <section class="slide diagram" data-label="Who runs what">
     <h2>Who runs what <span class="kn">(ಅಧಿಕಾರಿಗಳು)</span></h2>
     <div class="ladder">
