@@ -13,6 +13,9 @@
 <link rel="stylesheet" href="../../engine/deck.css">
 <title>02 Divisions and districts · Namma Exams</title>
 <style>
+  /* Calmer type for this deck */
+  .slide { --fs-h2: 50px; --fs-body: 32px; --fs-label: 30px; }
+  .slide h2 .kn { font-size: .62em; }
   /* ---- Title: divisions shimmer in ---- */
   .slide.title .hero { position: absolute; right: 30px; top: 10px; width: 600px; height: 700px; background: transparent; border-radius: 0; }
   .slide.title .hero svg { filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
@@ -35,7 +38,7 @@
   .legend li.total { margin-top: 8px; padding-top: 16px; border-top: 3px solid var(--line); font-size: var(--fs-body); }
   .legend li.total::before { display: none; }
   .legend li.num::before { content: attr(data-n); width: 40px; height: 40px; border-radius: 50%; margin: 0 2px 0 0; display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 800; }
-  .legend.tight { gap: 10px; font-size: 28px; }
+  .legend.tight { gap: 10px; font-size: 27px; }
   .legend.tight li.num::before { width: 34px; height: 34px; font-size: 19px; }
 
   /* Division zoom: the frame has the map's own aspect (799:933), so percentages address map points */
@@ -50,9 +53,9 @@
   .slide.division.mysuru .map-frame svg { transform-origin: 56.3% 75.9%; }
   .slide.division.mysuru:not([data-at="0"]) .map-frame svg { transform: translate(-6.3%, -25.9%) scale(1.9); }
   .slide.division .legend { width: 560px; }
-  .slide.division .legend li { font-size: 28px; }
+  .slide.division .legend li { font-size: 27px; }
   .slide.division .legend li.num::before { width: 34px; height: 34px; font-size: 19px; }
-  .slide.division.bengaluru .legend { gap: 6px; font-size: 25px; }
+  .slide.division.bengaluru .legend { gap: 5px; font-size: 24px; }
   .slide.division.bengaluru .legend li .kn, .slide.division.bengaluru .legend li .hq { font-size: .66em; }
   .badge, .pin { transform-box: fill-box; transform-origin: center; }
 
@@ -61,7 +64,7 @@
   .rung { display: grid; grid-template-columns: 70px 1fr 220px; align-items: center; gap: 18px; padding: 8px 18px; border-radius: 16px; background: var(--paper-2); font-weight: 600; }
   .rung i { font-style: normal; width: 54px; height: 54px; border-radius: 14px; background: var(--c, var(--brand-teal)); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
   .rung .kn { font-size: .78em; color: var(--ink-soft); margin-left: 10px; }
-  .rung b { font-size: 40px; color: var(--brand-teal-dark); text-align: right; font-variant-numeric: tabular-nums; }
+  .rung b { font-size: 36px; color: var(--brand-teal-dark); text-align: right; font-variant-numeric: tabular-nums; }
   .rung small { display: block; font-size: 20px; color: var(--ink-soft); font-weight: 500; }
   .rung.officer { grid-template-columns: 70px 1fr 1fr; }
   .rung.officer em { font-style: normal; color: var(--c1); font-weight: 700; }
@@ -69,7 +72,7 @@
   /* ---- Growth chart (slide 8) ---- */
   .growth { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 18px; padding: 0 10px 10px; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .col b { height: var(--h); width: 100%; border-radius: 14px 14px 6px 6px; background: var(--c, var(--brand-teal)); display: flex; align-items: flex-start; justify-content: center; color: #fff; font-size: 40px; font-weight: 800; padding-top: 8px; box-sizing: border-box; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+  .col b { height: var(--h); width: 100%; border-radius: 14px 14px 6px 6px; background: var(--c, var(--brand-teal)); display: flex; align-items: flex-start; justify-content: center; color: #fff; font-size: 36px; font-weight: 800; padding-top: 8px; box-sizing: border-box; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
   .col.on b { transform: scaleY(1); }
   .col span { font-size: 26px; font-weight: 700; color: var(--brand-teal-dark); }
   .col small { font-size: 14px; line-height: 1.25; color: var(--ink-soft); text-align: center; height: 92px; overflow: hidden; }
@@ -91,8 +94,8 @@
   .cards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: center; }
   .card { border-radius: 18px; padding: 14px 18px; background: var(--paper-2); display: flex; flex-direction: column; gap: 2px; }
   .card small { font-size: 20px; color: var(--ink-soft); font-weight: 600; }
-  .card b { font-size: 32px; color: var(--brand-teal-dark); line-height: 1.1; }
-  .card span { font-size: 24px; font-weight: 600; }
+  .card b { font-size: 30px; color: var(--brand-teal-dark); line-height: 1.1; }
+  .card span { font-size: 22px; font-weight: 600; }
 
   /* ---- Bengaluru split (slide 12) ---- */
   .slide.gba .scene { flex: 1; display: flex; align-items: center; justify-content: center; gap: 50px; }
