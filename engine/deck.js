@@ -64,6 +64,7 @@
   const now = () => performance.now();
 
   registerServiceWorker();
+  if (document.body.classList.contains('library')) setupLibraryUpdate();
   const deckEl = document.querySelector('.deck');
   if (!deckEl) return;           // library and YouTube pages: only the service worker
 
@@ -1445,6 +1446,77 @@
       for (const k of await caches.keys()) await caches.delete(k);
     } catch (_) {}
     location.reload();
+  }
+
+  /* ---------- Library: one button refreshes every lesson for offline use ----------
+     Fetches the latest copy of the app files and of every lesson linked from the library (its page, YouTube page,
+     youtube.md, thumbnail and every same-origin file the lesson loads); the service worker stores each one.
+     Ink lives in IndexedDB and is never touched. */
+  function setupLibraryUpdate() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    const head = document.querySelector('.library header');
+    if (!head) return;
+    const box = el('div', 'lib-update');
+    const btn = el('button', 'lib-update-btn', '↻ Update all lessons');
+    btn.type = 'button';
+    const note = el('div', 'lib-update-note');
+    box.append(btn, note);
+    head.append(box);
+    const last = localStorage.getItem('nammaLibraryUpdated');
+    note.textContent = last ? 'Last updated ' + new Date(+last).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Downloads the latest version of every lesson';
+    let busy = false;
+    const run = async () => {
+      if (busy) return; busy = true;
+      btn.disabled = true; btn.classList.remove('done', 'fail');
+      const base = new URL('./', location.href);
+      const core = ['', 'index.html', 'manifest.webmanifest', 'sw.js', 'engine/deck.css', 'engine/deck.js', 'engine/perfect-freehand.js', 'engine/youtube.js',
+        'engine/terrain3d.js', 'engine/icons/mark.png', 'engine/icons/icon-180.png', 'engine/icons/icon-512.png',
+        'assets/maps/karnataka.svg', 'assets/maps/india.svg', 'assets/maps/karnataka-features.js', 'assets/maps/karnataka-relief.bin', 'assets/maps/karnataka-districts.js'];
+      const queue = new Set(core.map(u => new URL(u, base).href));
+      const lessons = new Set();
+      document.querySelectorAll('.lesson-actions a[href]').forEach(a => {
+        const u = new URL(a.getAttribute('href'), location.href);
+        const folder = new URL('./', u).href;
+        lessons.add(folder);
+        for (const f of ['', 'index.html', 'youtube.html', 'youtube.md', 'thumbnail.png']) queue.add(new URL(f, folder).href);
+      });
+      const done = new Set();
+      let ok = 0, failed = 0;
+      const show = () => { btn.textContent = `Updating… ${done.size} / ${queue.size}`; };
+      try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (_) {}
+      const grab = async url => {
+        done.add(url);
+        try {
+          const res = await fetch(url, { cache: 'reload' });
+          if (!res.ok) { if (!/thumbnail\.png$|youtube\.(md|html)$/.test(url)) failed++; return; }
+          ok++;
+          // follow what a lesson page loads (scripts, styles, maps), so new assets are stored too
+          const isPage = lessons.has(url) || [...lessons].some(f => url === f + 'index.html');
+          if (isPage) {
+            const html = await res.text();
+            for (const m of html.matchAll(/(?:src|href|data-svg)="([^"#?]+)"/g)) {
+              const u = new URL(m[1], url);
+              if (u.origin === location.origin && !/\/$/.test(u.pathname)) queue.add(u.href);
+            }
+          }
+        } catch (_) { failed++; }
+        show();
+      };
+      show();
+      while (done.size < queue.size) {
+        const next = [...queue].filter(u => !done.has(u)).slice(0, 6);
+        await Promise.all(next.map(grab));
+      }
+      busy = false; btn.disabled = false;
+      if (failed && !ok) { btn.textContent = '↻ Update all lessons'; btn.classList.add('fail'); note.textContent = 'Could not reach the server. Connect to the internet and try again.'; return; }
+      localStorage.setItem('nammaLibraryUpdated', String(Date.now()));
+      btn.textContent = failed ? `✓ Updated (${failed} files failed)` : '✓ All lessons updated';
+      btn.classList.add('done');
+      note.textContent = `${lessons.size} lessons · ${ok} files · ready to use offline`;
+      setTimeout(() => location.reload(), 1800);
+    };
+    btn.addEventListener('pointerup', e => { if (e.button > 0) return; run(); });
+    btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(); } });
   }
 
   /* ---------- Offline ---------- */

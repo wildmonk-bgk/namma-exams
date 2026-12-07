@@ -428,6 +428,18 @@ body.library { color: #E6EAF0; padding: calc(env(safe-area-inset-top) + 32px) 32
 .library header { display: flex; align-items: center; gap: 18px; margin-bottom: 36px; }
 .library header img { width: 72px; height: 72px; border-radius: 18px; }
 .library h1 { margin: 0; font-size: 34px; color: var(--brand-yellow); }
+.lib-update { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.lib-update-btn {
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; touch-action: manipulation;
+  min-height: 52px; padding: 0 22px; border-radius: 14px; background: var(--brand-yellow); color: #0D1015;
+  font: 700 18px var(--font); white-space: nowrap;
+}
+.lib-update-btn:active { transform: scale(.97); }
+.lib-update-btn:disabled { opacity: .75; cursor: progress; }
+.lib-update-btn.done { background: #2E9D46; color: #fff; }
+.lib-update-btn.fail { background: #C4302B; color: #fff; }
+.lib-update-note { font-size: 13px; color: #AEB7C4; text-align: right; max-width: 280px; }
+@media (max-width: 640px) { .library header { flex-wrap: wrap; } .lib-update { margin-left: 0; align-items: flex-start; width: 100%; } .lib-update-note { text-align: left; } }
 .library h2 { font-size: 22px; margin: 32px 0 14px; color: #fff; }
 .library .lessons { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .library .lesson { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; border-radius: 16px; background: #1A212B; color: #fff; font-size: 20px; font-weight: 600; }
