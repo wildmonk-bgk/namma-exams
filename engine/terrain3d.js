@@ -13,7 +13,7 @@
   const F = window.KA_FEATURES || { peaks: [], hills: [], passes: [], coast: [], places: [], rivers: [], crest: [] };
   const scenes = {};
   const rad = d => d * Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const ease = t => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: gentle start and stop
   const fmt = n => n.toLocaleString('en-IN');
 
   /* ---------- Survey of India LCC (same as assets/maps/tools/build-maps.py) ---------- */
@@ -73,7 +73,7 @@
   :where(.terrain3d) { position: relative; }
   .terrain3d { overflow: hidden; background: linear-gradient(#9CC8EE, #D9ECF8 60%, #EEF5FA); touch-action: none; }
   .terrain3d.night { background: linear-gradient(#0B1626, #1D3550 70%, #2C4A68); }
-  .terrain3d canvas.t3-gl, .terrain3d canvas.t3-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  canvas.t3-gl, canvas.t3-ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .t3-tags { position: absolute; inset: 0; pointer-events: none; }
   .t3-tag { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); white-space: nowrap; pointer-events: none;
     background: #fff; color: #14213D; border-radius: 9px; padding: 3px 10px 4px; font: 700 18px/1.15 var(--font); box-shadow: 0 3px 10px rgba(0,0,0,.28);
@@ -92,7 +92,6 @@
   .t3-tag.region small { color: rgba(255,255,255,.9); }
   .t3-tag.quiz { background: #FFD000; font-size: 24px; padding: 5px 14px; }
   .t3-tag.plain { background: rgba(255,255,255,.92); }
-  .t3-tag.district { background: rgba(255,255,255,.8); color: #4527A0; font-size: 16px; font-weight: 700; padding: 1px 8px 2px; border-radius: 7px; box-shadow: 0 1px 4px rgba(0,0,0,.18); transform: translate(-50%, -50%); }
   .t3-tag.sea { background: transparent; box-shadow: none; color: #fff; font-size: 22px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
   .t3-hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 40px; white-space: nowrap; font: 600 14px var(--font); color: rgba(20,33,61,.6); pointer-events: none; animation: t3hint 5s ease forwards; }
   @keyframes t3hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
@@ -100,7 +99,7 @@
   document.head.append(css);
 
   /* ---------- GL setup (one shared canvas) ---------- */
-  let gl, canvas, ov, octx, ready = false, progT, progW, progP, progL, lineInner = null, lineOuter = null, meshBuf, idxBuf, idxCount, idxType, wallBuf, partBuf;
+  let gl, canvas, ov, octx, ready = false, progT, progW, progP, progL, progN, names = null, lineInner = null, lineOuter = null, meshBuf, idxBuf, idxCount, idxType, wallBuf, partBuf;
   const tex = { a: null, b: null, cache: {} };
   let svgText = null;
 
@@ -160,6 +159,12 @@
       gl_Position = cp; }`;
   const FS_L = `precision mediump float; uniform vec4 u_col; uniform float u_cut; varying float v_z;
     void main(){ if (v_z > u_cut) discard; gl_FragColor = u_col; }`;
+
+  const VS_N = `attribute vec2 a_xz; attribute float a_h; attribute vec2 a_uv; uniform mat4 u_mvp; uniform float u_exag;
+    varying vec2 v_uv; varying float v_z;
+    void main(){ v_uv = a_uv; v_z = a_xz.y; gl_Position = u_mvp * vec4(a_xz.x, a_h * u_exag + 0.05 * u_exag, a_xz.y, 1.0); }`;
+  const FS_N = `precision mediump float; uniform sampler2D u_tex; uniform float u_cut, u_alpha; varying vec2 v_uv; varying float v_z;
+    void main(){ if (v_z > u_cut) discard; vec4 c = texture2D(u_tex, v_uv); if (c.a < 0.02) discard; gl_FragColor = vec4(c.rgb, c.a * u_alpha); }`;
 
   function compile(vs, fs) {
     const p = gl.createProgram();
@@ -222,6 +227,8 @@
       progL = compile(VS_L, FS_L);
       if (!window.KA_DISTRICTS) await new Promise(res => { const sc = document.createElement('script'); sc.src = new URL('assets/maps/karnataka-districts.js', ROOT); sc.onload = sc.onerror = res; document.head.append(sc); });
       buildDistrictLines();
+      progN = compile(VS_N, FS_N);
+      await buildDistrictNames();
       ready = true;
     })();
     return loading;
@@ -251,6 +258,101 @@
     };
     lineInner = mk(false); lineOuter = mk(true);
   }
+  /* District names etched on the relief: one crisp texture atlas, each name a mesh lying on the terrain (north-up),
+     sized to fit inside its district. They turn and zoom with the map and never move, fade or hide. */
+  async function buildDistrictNames() {
+    const D = window.KA_DISTRICTS; if (!D) return;
+    try { await document.fonts?.load('700 80px Poppins'); } catch (_) {}
+    const FONT = 80, ROW = 112, ATW = 2048, ATH = 4096;
+    const cv = document.createElement('canvas'); cv.width = ATW; cv.height = ATH;
+    const c = cv.getContext('2d');
+    c.font = `700 ${FONT}px Poppins, "Noto Sans Kannada", sans-serif`; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    // segments of each district's boundary, for fitting the name inside it
+    const segsOf = D.order.map(() => []);
+    for (let k = 0; k < D.segs.length; k += 6) for (const id of [D.segs[k + 4], D.segs[k + 5]]) if (id) segsOf[id - 1].push(D.segs.slice(k, k + 4));
+    const spans = (id, z) => {   // inside-intervals of the district along row z
+      const xs = [];
+      for (const [x1, z1, x2, z2] of segsOf[id]) if ((z1 <= z && z < z2) || (z2 <= z && z < z1)) xs.push(x1 + (z - z1) * (x2 - x1) / (z2 - z1));
+      xs.sort((a, b) => a - b);
+      const out = []; for (let k = 0; k + 1 < xs.length; k += 2) out.push([xs[k], xs[k + 1]]);
+      return out;
+    };
+    const fits = (id, x, z, hh, asp) => {
+      const ww = hh * asp;
+      return [z - hh * .32, z, z + hh * .32].every(zz => spans(id, zz).some(([L, R]) => x - ww / 2 >= L + .8 && x + ww / 2 <= R - .8));
+    };
+    // the position and size where a name of aspect asp is largest inside its district (cartographic placement)
+    const place = (id, ax, az, asp) => {
+      let zs = segsOf[id].flatMap(sg => [sg[1], sg[3]]);
+      const z0 = Math.min(...zs), z1 = Math.max(...zs);
+      let best = { x: ax, z: az, h: 0 };
+      for (let z = z0 + 2; z < z1 - 2; z += 2.5) {
+        for (const [L, R] of spans(id, z)) {
+          const x = (L + R) / 2;
+          if (fits(id, x, z, best.h + .25, asp)) {
+            let lo = best.h, hi = 14;
+            if (fits(id, x, z, hi, asp)) lo = hi;
+            else for (let it = 0; it < 7; it++) { const mid = (lo + hi) / 2; if (fits(id, x, z, mid, asp)) lo = mid; else hi = mid; }
+            const nearer = Math.hypot(x - ax, z - az) < Math.hypot(best.x - ax, best.z - az);
+            if (lo > best.h * 1.08 || (lo > best.h * .95 && nearer)) best = { x, z, h: lo };
+          }
+        }
+      }
+      if (best.h < 4) best = { x: ax, z: az, h: 4 };   // tiny district: keep the 2D anchor and a readable minimum
+      return best;
+    };
+    const v = [], idx = [];
+    D.labels.forEach(([name, ax0, az0], i) => {
+      let ax = ax0, az = az0;
+      const tw = c.measureText(name).width, pad = 22, wpx = tw + pad * 2;
+      const row = i * ROW;
+      c.lineWidth = 11; c.strokeStyle = 'rgba(255,255,255,.9)'; c.strokeText(name, pad, row + ROW / 2);
+      c.fillStyle = '#20164A'; c.fillText(name, pad, row + ROW / 2);
+      const asp = wpx / ROW;
+      const pl = place(i, ax, az, asp);
+      ax = pl.x; az = pl.z;
+      const hk = pl.h, wk = hk * asp;
+      const nxs = Math.max(2, Math.ceil(wk / .9) + 1), nzs = Math.max(2, Math.ceil(hk / .9) + 1);
+      const base = v.length / 5;
+      for (let j = 0; j < nzs; j++) for (let q = 0; q < nxs; q++) {
+        const u = q / (nxs - 1), t = j / (nzs - 1);
+        const x = ax - wk / 2 + u * wk, z = az - hk / 2 + t * hk;
+        // follow a broadly smoothed version of the land, so the letters stay flat and clean over ridges
+        const r = Math.max(4, hk * 1.2);
+        let sum = 0;
+        for (let sx = -2; sx <= 2; sx++) for (let sz = -2; sz <= 2; sz++) sum += hAt(x + sx * r / 2, z + sz * r / 2);
+        v.push(x, z, sum / 25 / 1000, (u * wpx) / ATW, (row + t * ROW) / ATH);
+      }
+      for (let j = 0; j < nzs - 1; j++) for (let q = 0; q < nxs - 1; q++) {
+        const a = base + j * nxs + q, b = a + 1, cc = a + nxs, d = cc + 1;
+        idx.push(a, cc, b, b, cc, d);
+      }
+    });
+    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    names = { vb, ib, n: idx.length, tex: t };
+  }
+  function drawNames(MVP, alpha) {
+    if (!names) return;
+    const P = progN; gl.useProgram(P.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, names.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, names.ib);
+    gl.enableVertexAttribArray(P.loc.a_xz); gl.vertexAttribPointer(P.loc.a_xz, 2, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(P.loc.a_h); gl.vertexAttribPointer(P.loc.a_h, 1, gl.FLOAT, false, 20, 8);
+    gl.enableVertexAttribArray(P.loc.a_uv); gl.vertexAttribPointer(P.loc.a_uv, 2, gl.FLOAT, false, 20, 12);
+    gl.uniformMatrix4fv(P.loc.u_mvp, false, MVP); gl.uniform1f(P.loc.u_exag, cam.exag); gl.uniform1f(P.loc.u_cut, cutZ); gl.uniform1f(P.loc.u_alpha, alpha);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, names.tex); gl.uniform1i(P.loc.u_tex, 0);
+    gl.drawElements(gl.TRIANGLES, names.n, gl.UNSIGNED_INT, 0);
+    gl.disableVertexAttribArray(P.loc.a_h); gl.disableVertexAttribArray(P.loc.a_uv);
+  }
+
   function drawLines(L, MVP, w, h, px, col) {
     if (!L || !L.n) return;
     const P = progL; gl.useProgram(P.p);
@@ -353,8 +455,9 @@
   /* ---------- scene state ---------- */
   let host = null, scene = null, step = 0, raf = 0, last = 0, time = 0;
   const cam = { x: 400, z: 470, d: 900, yaw: 0, pitch: 45, exag: 8 };
+  let namesA = 1;
   let tween = null, mix = 1, curSpec = null, pendingSpec = null, idle = 0, cutZ = 1e9, cutGoal = 1e9;
-  let tags = [], dtags = [], rain = null, userMoved = false;
+  let tags = [], rain = null, userMoved = false;
 
   function camGoal(c) {
     const f = c.at ? feature(c.at) : null;
@@ -376,8 +479,15 @@
     const s = stateAt(n);
     const g = camGoal(s.cam);
     if (instant) { Object.assign(cam, g); tween = null; }
-    else tween = { from: { ...cam }, to: g, t: 0, dur: s.cam.dur ?? 2.2 };
-    userMoved = false; idle = 0;
+    else {
+      // a flight: duration grows with the distance travelled and the zoom change; long hops rise in an arc
+      const travel = Math.hypot(g.x - cam.x, g.z - cam.z), zoom = Math.abs(Math.log(g.d / cam.d));
+      const turn = Math.abs(((g.yaw - cam.yaw + 540) % 360) - 180) / 90;
+      const dur = s.cam.dur ?? clamp(1.5 + .55 * Math.log2(1 + travel / 40) + .45 * zoom + .3 * turn, 1.7, 4.2);
+      const arc = clamp(travel / (cam.d + g.d) * 1.1, 0, .7);
+      tween = { from: { ...cam }, to: g, t: 0, dur, arc };
+    }
+    userMoved = false; idle = 0; vel.yaw = vel.pitch = 0; zoomGoal = 0;
     setDrape(s.drape, instant);
     cutGoal = s.cut == null ? 1e9 : km(76, s.cut)[1];
     if (instant || s.cut == null) cutZ = cutGoal;
@@ -424,13 +534,6 @@
   function buildTags() {
     host.querySelector('.t3-tags')?.remove();
     const box = document.createElement('div'); box.className = 't3-tags'; host.append(box);
-    dtags = [];
-    if (scene.districts !== false && window.KA_DISTRICTS) {
-      for (const [name, x, z] of window.KA_DISTRICTS.labels) {
-        const el = document.createElement('div'); el.className = 't3-tag district on'; el.textContent = name; box.append(el);
-        dtags.push({ el, x, z, name });
-      }
-    }
     tags = (scene.labels || []).map(def => {
       const f = def.ref ? feature(def.ref) : { at: def.at };
       const el = document.createElement('div');
@@ -459,11 +562,18 @@
     const dt = Math.min(.25, (t - (last || t)) / 1000); last = t; time += dt;
     const s = scene._s;
     if (tween) {
-      tween.t += dt / tween.dur; const e = ease(Math.min(1, tween.t));
-      for (const k of ['x', 'z', 'd', 'pitch', 'exag']) cam[k] = tween.from[k] + (tween.to[k] - tween.from[k]) * e;
+      tween.t += dt / tween.dur; const u = Math.min(1, tween.t), e = ease(u);
+      for (const k of ['x', 'z', 'pitch', 'exag']) cam[k] = tween.from[k] + (tween.to[k] - tween.from[k]) * e;
+      // zoom changes at an even pace (log scale), lifting a little in the middle of long hops
+      cam.d = Math.exp(Math.log(tween.from.d) + (Math.log(tween.to.d) - Math.log(tween.from.d)) * e) * (1 + (tween.arc || 0) * Math.sin(Math.PI * e));
       let dy = ((tween.to.yaw - tween.from.yaw + 540) % 360) - 180; cam.yaw = tween.from.yaw + dy * e;
       if (tween.t >= 1) tween = null;
-    } else if (s.spin && !userMoved) cam.yaw += s.spin * dt;
+    } else if (s.spin && !userMoved) { spinV += (s.spin - spinV) * Math.min(1, dt * 1.2); cam.yaw += spinV * dt; }
+    if (!ptrs.size && (Math.abs(vel.yaw) > .01 || Math.abs(vel.pitch) > .01)) {   // glide after a finger drag
+      cam.yaw += vel.yaw * dt; cam.pitch = clamp(cam.pitch + vel.pitch * dt, 6, 88);
+      const k = Math.exp(-dt * 4); vel.yaw *= k; vel.pitch *= k;
+    }
+    if (zoomGoal) { cam.d += (zoomGoal - cam.d) * Math.min(1, dt * 8); if (Math.abs(zoomGoal - cam.d) < .5) zoomGoal = 0; }
     if (mix < 1) mix = Math.min(1, mix + dt / .9);
     if (cutZ !== cutGoal) cutZ += (cutGoal - cutZ) * Math.min(1, dt * 1.6);
 
@@ -505,6 +615,8 @@
       drawLines(lineInner, MVP, w, h, 1.7 * dpr, [1, 1, 1, 0.95]);
       drawLines(lineOuter, MVP, w, h, 4.2 * dpr, [1, 1, 1, 0.7]);
       drawLines(lineOuter, MVP, w, h, 2.6 * dpr, [0.08, 0.13, 0.24, 1]);
+      namesA += ((scene.districtNames !== false && s.districtNames !== false ? 1 : 0) - namesA) * Math.min(1, dt * 4);
+      if (namesA > .01) { gl.disable(gl.DEPTH_TEST); drawNames(MVP, namesA * .88); gl.enable(gl.DEPTH_TEST); }   // names always stay visible
       gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
     }
 
@@ -630,25 +742,6 @@
       }
       placed.push(v);
     }
-    // district names: only where they fit (never over a feature label, a caption card or another name)
-    const showD = scene.districts !== false && s.districts !== false && s.districtNames !== false && scene.districtNames !== false;
-    const dPlaced = [];
-    for (const d of dtags) {
-      let ok = showD && d.z <= cutZ + 3;
-      let p = ok && proj(d.x, hAt(d.x, d.z) / 1000 * cam.exag, d.z);
-      if (ok && p) {
-        const dw = d.el.offsetWidth / css * dpr + 8 * dpr, dh = d.el.offsetHeight / css * dpr + 6 * dpr, m = 12 * dpr;
-        const L = p[0] - dw / 2, R = p[0] + dw / 2, T = p[1] - dh / 2, B = p[1] + dh / 2;
-        if (L < m || R > w - m || T < m || B > h - m) ok = false;
-        const hit = (o) => R > o.l && L < o.r && B > o.t && T < o.b;
-        if (ok && keep.some(hit)) ok = false;
-        if (ok && placed.some(v => hit({ l: v.tx - v.wpx / 2 - 6 * dpr, r: v.tx + v.wpx / 2 + 6 * dpr, t: v.ty - v.hpx - 6 * dpr, b: v.ty + 6 * dpr }) || (Math.abs(v.x - p[0]) < dw / 2 && p[1] > v.ty && p[1] - dh / 2 < v.y))) ok = false;
-        if (ok && dPlaced.some(hit)) ok = false;
-        if (ok) { dPlaced.push({ l: L, r: R, t: T, b: B }); d.el.style.left = (p[0] / dpr * css) + 'px'; d.el.style.top = (p[1] / dpr * css) + 'px'; }
-      } else ok = false;
-      d.el.style.visibility = ok ? 'visible' : 'hidden';
-    }
-
     for (const v of placed) {
       const top = v.ty;   // bottom edge of the tag
       if (v.tg.stem) {
@@ -667,10 +760,12 @@
 
   /* ---------- interaction ---------- */
   const ptrs = new Map();
+  let spinV = 0, zoomGoal = 0; const vel = { yaw: 0, pitch: 0, t: 0 };
   function handMode() { return !!document.querySelector('.band-top.hand-mode'); }
   function onDown(e) {
     if (!host || e.currentTarget !== host) return;
     if (e.pointerType !== 'touch' && !handMode()) return;
+    vel.yaw = vel.pitch = 0; vel.t = performance.now();
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   }
   function onMove(e) {
@@ -679,21 +774,23 @@
     if (ptrs.size === 1) {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       if (Math.hypot(dx, dy) < 2) return;
-      cam.yaw -= dx / r.width * 220; cam.pitch = clamp(cam.pitch + dy / r.height * 90, 6, 88);
-      tween = null; userMoved = true;
+      const dyaw = -dx / r.width * 220, dpitch = dy / r.height * 90, now = performance.now(), dts = Math.max(.008, (now - (vel.t || now - 16)) / 1000);
+      cam.yaw += dyaw; cam.pitch = clamp(cam.pitch + dpitch, 6, 88);
+      vel.yaw = vel.yaw * .6 + (dyaw / dts) * .4; vel.pitch = vel.pitch * .6 + (dpitch / dts) * .4; vel.t = now;
+      tween = null; userMoved = true; zoomGoal = 0; spinV = 0;
     } else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       const d0 = Math.hypot(a.x - b.x, a.y - b.y);
       p.x = e.clientX; p.y = e.clientY;
       const [a2, b2] = [...ptrs.values()];
       const d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y);
-      if (d0 > 0 && d1 > 0) cam.d = clamp(cam.d * d0 / d1, 25, 1600);
+      if (d0 > 0 && d1 > 0) { cam.d = clamp(cam.d * d0 / d1, 25, 1600); zoomGoal = 0; }
       tween = null; userMoved = true;
       return;
     }
     p.x = e.clientX; p.y = e.clientY;
   }
-  function onUp(e) { ptrs.delete(e.pointerId); }
+  function onUp(e) { if (ptrs.has(e.pointerId) && performance.now() - vel.t > 80) { vel.yaw = vel.pitch = 0; } ptrs.delete(e.pointerId); }
   addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
 
   /* ---------- deck integration ---------- */
@@ -704,12 +801,15 @@
     host = el; scene = sc;
     el.prepend(canvas); el.append(ov);
     if (!el.querySelector('.t3-hint') && el.hasAttribute('data-orbit')) { const hnt = document.createElement('div'); hnt.className = 't3-hint'; hnt.textContent = 'drag to turn · pinch to zoom'; el.append(hnt); }
-    if (!el._t3) { el._t3 = true; el.addEventListener('pointerdown', onDown); el.addEventListener('wheel', e => { e.preventDefault(); cam.d = clamp(cam.d * (1 + e.deltaY * .0015), 25, 1600); tween = null; userMoved = true; }, { passive: false }); }
+    if (!el._t3) { el._t3 = true; el.addEventListener('pointerdown', onDown); el.addEventListener('wheel', e => { e.preventDefault(); zoomGoal = clamp((zoomGoal || cam.d) * (1 + e.deltaY * .0015), 25, 1600); tween = null; userMoved = true; }, { passive: false }); }
     buildTags();
     (scene.roads || []).forEach(r => { r._t = 0; });
     curSpec = null; cutZ = 1e9;
     apply(n, true);
     if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
+    // prepare every drape this scene will use, so a later step never waits on one
+    const specs = [...new Set([scene.drape, ...Object.values(scene.steps || {}).map(x => x.drape)].filter(Boolean))];
+    (async () => { for (const sp of specs) { if (scene !== sc) return; await drape(sp); await new Promise(r => setTimeout(r, 30)); } })();
   }
   function unmount() {
     if (raf) cancelAnimationFrame(raf); raf = 0;
