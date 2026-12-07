@@ -72,7 +72,7 @@
   .col b { height: var(--h); width: 100%; border-radius: 14px 14px 6px 6px; background: var(--c, var(--brand-teal)); display: flex; align-items: flex-start; justify-content: center; color: #fff; font-size: 40px; font-weight: 800; padding-top: 8px; box-sizing: border-box; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
   .col.on b { transform: scaleY(1); }
   .col span { font-size: 26px; font-weight: 700; color: var(--brand-teal-dark); }
-  .col small { font-size: 18px; line-height: 1.2; color: var(--ink-soft); text-align: center; min-height: 66px; }
+  .col small { font-size: 14px; line-height: 1.25; color: var(--ink-soft); text-align: center; height: 92px; overflow: hidden; }
 
   /* ---- Renames (slide 9) ---- */
   .chips { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; align-content: center; }
@@ -80,7 +80,10 @@
   .chip s { color: var(--ink-soft); text-decoration-color: var(--c1); }
   .chip::after { content: '→'; color: var(--c1); font-weight: 800; }
   .chip span:last-child { order: 1; color: var(--brand-teal-dark); font-weight: 700; }
-  .chip.new { background: #FFF2B3; }
+  .chip.y2014 { background: #D5F1EE; box-shadow: inset 6px 0 0 var(--c8); }
+  .chip.y2025 { background: #FFF2B3; box-shadow: inset 6px 0 0 var(--c3); }
+  .year-key { display: flex; gap: 30px; justify-content: center; font-size: 26px; font-weight: 700; }
+  .year-key i { display: inline-block; width: 26px; height: 26px; border-radius: 7px; vertical-align: -4px; margin-right: 8px; }
 
   /* ---- Records (slide 10) ---- */
   .slide.records .map-row { gap: 24px; }
@@ -230,7 +233,7 @@
     <div class="growth">
       <div class="col" data-on="1" style="--h:200px;--c:var(--c6)"><b>19</b><span>1956</span><small>Mysore State formed</small></div>
       <div class="col" data-on="2" style="--h:210px;--c:var(--c5)"><b>20</b><span>1986</span><small>Bengaluru Urban · Bengaluru Rural</small></div>
-      <div class="col" data-on="3" style="--h:280px;--c:var(--c4)"><b>27</b><span>1997</span><small>Udupi, Chamarajanagara, Koppala, Bagalkote, Gadaga, Haveri, Davanagere</small></div>
+      <div class="col" data-on="3" style="--h:280px;--c:var(--c4)"><b>27</b><span>1997</span><small>Udupi · Chamarajanagara · Koppala · Bagalkote · Gadaga · Haveri · Davanagere</small></div>
       <div class="col" data-on="4" style="--h:300px;--c:var(--c3)"><b>29</b><span>2007</span><small>Ramanagara · Chikkaballapura</small></div>
       <div class="col" data-on="5" style="--h:310px;--c:var(--c2)"><b>30</b><span>2009–10</span><small>Yadagiri</small></div>
       <div class="col" data-on="6" style="--h:320px;--c:var(--c1)"><b>31</b><span>2021</span><small>Vijayanagara</small></div>
@@ -239,21 +242,22 @@
 
   <!-- 9. Renamed -->
   <section class="slide diagram" data-label="Renamed districts">
-    <h2>Renamed: 2014 and 2025 <span class="kn">(ಹೆಸರು ಬದಲಾವಣೆ)</span></h2>
+    <h2>Renamed <span class="kn">(ಹೆಸರು ಬದಲಾವಣೆ)</span></h2>
+    <div class="year-key"><span><i style="background:var(--c8)"></i>1 Nov 2014 · 12 cities</span><span><i style="background:var(--c3)"></i>23 May 2025</span></div>
     <div class="chips">
-      <div class="chip pop" data-step="1"><s>Bangalore</s><span>Bengaluru</span></div>
-      <div class="chip pop" data-step="1"><s>Mysore</s><span>Mysuru</span></div>
-      <div class="chip pop" data-step="1"><s>Belgaum</s><span>Belagavi</span></div>
-      <div class="chip pop" data-step="1"><s>Bellary</s><span>Ballari</span></div>
-      <div class="chip pop" data-step="2"><s>Bijapur</s><span>Vijayapura</span></div>
-      <div class="chip pop" data-step="2"><s>Gulbarga</s><span>Kalaburagi</span></div>
-      <div class="chip pop" data-step="2"><s>Shimoga</s><span>Shivamogga</span></div>
-      <div class="chip pop" data-step="2"><s>Tumkur</s><span>Tumakuru</span></div>
-      <div class="chip pop" data-step="3"><s>Chikmagalur</s><span>Chikkamagaluru</span></div>
-      <div class="chip pop" data-step="3"><s>Hospet</s><span>Hosapete</span></div>
-      <div class="chip pop" data-step="3"><s>Mangalore</s><span>Mangaluru</span></div>
-      <div class="chip pop" data-step="3"><s>Hubli</s><span>Hubballi</span></div>
-      <div class="chip new pop" data-step="4"><s>Ramanagara</s><span>Bengaluru South (23 May 2025)</span></div>
+      <div class="chip y2014 pop" data-step="1"><s>Bangalore</s><span>Bengaluru</span></div>
+      <div class="chip y2014 pop" data-step="1"><s>Mysore</s><span>Mysuru</span></div>
+      <div class="chip y2014 pop" data-step="1"><s>Belgaum</s><span>Belagavi</span></div>
+      <div class="chip y2014 pop" data-step="1"><s>Bellary</s><span>Ballari</span></div>
+      <div class="chip y2014 pop" data-step="2"><s>Bijapur</s><span>Vijayapura</span></div>
+      <div class="chip y2014 pop" data-step="2"><s>Gulbarga</s><span>Kalaburagi</span></div>
+      <div class="chip y2014 pop" data-step="2"><s>Shimoga</s><span>Shivamogga</span></div>
+      <div class="chip y2014 pop" data-step="2"><s>Tumkur</s><span>Tumakuru</span></div>
+      <div class="chip y2014 pop" data-step="3"><s>Chikmagalur</s><span>Chikkamagaluru</span></div>
+      <div class="chip y2014 pop" data-step="3"><s>Hospet</s><span>Hosapete</span></div>
+      <div class="chip y2014 pop" data-step="3"><s>Mangalore</s><span>Mangaluru</span></div>
+      <div class="chip y2014 pop" data-step="3"><s>Hubli</s><span>Hubballi</span></div>
+      <div class="chip y2025 pop" data-step="4"><s>Ramanagara</s><span>Bengaluru South</span></div>
     </div>
   </section>
 
@@ -315,7 +319,21 @@
     </div>
   </section>
 
-  <!-- 13. Officers -->
+  <!-- 13. District facts -->
+  <section class="slide map records" data-label="District facts">
+    <h2>More district facts <span class="kn">(ಇನ್ನಷ್ಟು ಅಂಶಗಳು)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 smart-cities@1 hl-belagavi@2 hl-bidar@2 hl-tumakuru@3"></div>
+      <div class="cards">
+        <div class="card pop" data-step="1"><small>Smart Cities Mission</small><b>7 cities</b><span>Belagavi, Hubballi-Dharwad, Davanagere, Shivamogga, Mangaluru, Tumakuru, Bengaluru</span></div>
+        <div class="card pop" data-step="2"><small>Exclaves inside Maharashtra</small><b>2 villages</b><span>Dhamne S. Bailur (Belagavi) · Chondimukhed (Bidar), the northernmost point</span></div>
+        <div class="card pop" data-step="3"><small>Almost an exclave</small><b>Pavagada taluk</b><span>Tumakuru · surrounded by Andhra Pradesh, joined by a narrow strip</span></div>
+        <div class="card pop" data-step="4"><small>City corporations</small><b>10 + 5</b><span>10 across the state · 5 in Greater Bengaluru (2025)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Officers -->
   <section class="slide diagram" data-label="Who runs what">
     <h2>Who runs what <span class="kn">(ಅಧಿಕಾರಿಗಳು)</span></h2>
     <div class="ladder">
@@ -328,7 +346,7 @@
     </div>
   </section>
 
-  <!-- 14. Spot the district -->
+  <!-- 15. Spot the district -->
   <section class="slide map spot" data-label="Spot the district">
     <h2>Spot the district <span class="kn">(ಯಾವ ಜಿಲ್ಲೆ?)</span></h2>
     <div class="map-row">
@@ -343,16 +361,16 @@
     </div>
   </section>
 
-  <!-- 15. Blank map -->
+  <!-- 16. Blank map -->
   <section class="slide blank-map" data-label="Blank district map">
     <h2>Mark the districts</h2>
     <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0"></div>
   </section>
 
-  <!-- 16. Whiteboard -->
+  <!-- 17. Whiteboard -->
   <section class="slide whiteboard grid" data-label="Whiteboard"></section>
 
-  <!-- 17. Recap -->
+  <!-- 18. Recap -->
   <section class="slide recap">
     <h2>Recap <span class="kn">(ಪುನರಾವಲೋಕನ)</span></h2>
     <ul class="points">
@@ -364,7 +382,7 @@
     </ul>
   </section>
 
-  <!-- 18. End card -->
+  <!-- 19. End card -->
   <section class="slide end" data-chapter="Next lesson">
     <div class="left">
       <div class="channel">Namma Exams <span class="kn">ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್</span></div>

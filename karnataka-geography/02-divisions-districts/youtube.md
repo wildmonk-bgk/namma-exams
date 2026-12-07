@@ -15,6 +15,7 @@ In this class:
 - Largest, smallest, most and least populous districts
 - Which districts touch Goa, Maharashtra, Telangana, Andhra Pradesh, Tamil Nadu and Kerala
 - BBMP to Greater Bengaluru Authority: 5 city corporations (2025)
+- 7 Smart Cities, Karnataka's exclaves inside Maharashtra, Pavagada
 - Regional Commissioner, DC, Tahsildar: who runs what
 
 Chapters:
