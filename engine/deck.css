@@ -283,6 +283,13 @@ label.color input { position: absolute; inset: 0; width: 100%; height: 100%; opa
 .slide .off { opacity: 0 !important; transition: opacity .45s ease; }
 .slide svg .pop, .slide svg [data-on] { transform-box: fill-box; transform-origin: center; }
 
+/* Markers: drop in with a bounce (badges, pins). Outline paths with pathLength="1" can draw themselves. */
+.slide svg .drop[data-step] { transition: opacity .25s ease, transform .6s cubic-bezier(.3, 1.5, .4, 1); transform-box: fill-box; transform-origin: center; }
+.slide svg .drop[data-step]:not(.on) { transform: translateY(-40px) scale(.5); }
+@keyframes deck-draw { to { stroke-dashoffset: 0; } }
+.anim-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: deck-draw 2.2s ease-out forwards; }
+.slide:not(.active) .anim-draw { animation: none; }
+
 /* ---------- Reusable SVG animations ---------- */
 @keyframes deck-flow { to { stroke-dashoffset: -60; } }
 @keyframes deck-fall { to { stroke-dashoffset: -80; } }

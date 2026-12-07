@@ -139,6 +139,9 @@
           if (!(name in at)) g.remove();
           else if (at[name] > 0) g.dataset.step = at[name];
         });
+        // Markers and labels always sit above fills and lines, whatever the file order.
+        const svg = box.querySelector('svg');
+        box.querySelectorAll('[data-layer]').forEach(g => { if (/^(badges-|hq-|name-|smart-|pins-|labels-)/.test(g.dataset.layer)) svg.append(g); });
       } catch (err) {
         box.innerHTML = `<p class="svg-error">Could not load ${esc(box.dataset.svg)}. Open decks through the local server or GitHub Pages, not as a file.</p>`;
       }

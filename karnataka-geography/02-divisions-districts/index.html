@@ -29,6 +29,9 @@
   .slide.title .lesson-no { font-size: 32px; font-weight: 700; color: var(--brand-yellow); letter-spacing: .04em; }
 
   /* ---- Map slides ---- */
+  .slide.map [data-layer="outline"] use, .slide.title [data-layer="outline"] use { stroke-dasharray: 1; stroke-dashoffset: 1; animation: deck-draw 2.2s ease-out forwards; }
+  .slide:not(.active) [data-layer="outline"] use { animation: none; }
+  .slide.division .badge { transition-delay: .25s; }
   .slide.map .map-row { gap: 30px; }
   .slide.map .map-frame { background: #DCEBFA; box-shadow: inset 0 0 0 3px rgba(11,79,156,.12); }
   .slide.map .legend { width: 430px; }
@@ -163,7 +166,7 @@
   <section class="slide map division belagavi" data-label="Belagavi division">
     <h2>Belagavi division <span class="kn">(ಬೆಳಗಾವಿ ವಿಭಾಗ)</span> · 7</h2>
     <div class="map-row">
-      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-belagavi@0 badges-belagavi@0 hq-uttara-kannada@7"></div>
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-belagavi-steps@0 badges-belagavi@0 hq-uttara-kannada@7"></div>
       <ul class="legend tight">
         <li class="num" data-n="1" data-step="1" style="--c:var(--c1)"><span>Vijayapura<span class="kn">ವಿಜಯಪುರ</span></span></li>
         <li class="num" data-n="2" data-step="2" style="--c:var(--c1)"><span>Belagavi<span class="kn">ಬೆಳಗಾವಿ · division HQ</span></span></li>
@@ -180,7 +183,7 @@
   <section class="slide map division bengaluru" data-label="Bengaluru division">
     <h2>Bengaluru division <span class="kn">(ಬೆಂಗಳೂರು ವಿಭಾಗ)</span> · 9</h2>
     <div class="map-row">
-      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-bengaluru@0 badges-bengaluru@0 hq-bengaluru-rural@7 hq-bengaluru-south@9"></div>
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-bengaluru-steps@0 badges-bengaluru@0 hq-bengaluru-rural@7 hq-bengaluru-south@9"></div>
       <ul class="legend tight">
         <li class="num" data-n="1" data-step="1" style="--c:var(--c5)"><span>Davanagere<span class="kn">ದಾವಣಗೆರೆ</span></span></li>
         <li class="num" data-n="2" data-step="2" style="--c:var(--c5)"><span>Shivamogga<span class="kn">ಶಿವಮೊಗ್ಗ</span></span></li>
@@ -199,7 +202,7 @@
   <section class="slide map division kalaburagi" data-label="Kalaburagi division">
     <h2>Kalaburagi division <span class="kn">(ಕಲಬುರಗಿ ವಿಭಾಗ)</span> · 7</h2>
     <div class="map-row">
-      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-kalaburagi@0 badges-kalaburagi@0 hq-vijayanagara@6"></div>
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-kalaburagi-steps@0 badges-kalaburagi@0 hq-vijayanagara@6"></div>
       <ul class="legend tight">
         <li class="num" data-n="1" data-step="1" style="--c:var(--c2)"><span>Bidar<span class="kn">ಬೀದರ್</span></span></li>
         <li class="num" data-n="2" data-step="2" style="--c:var(--c2)"><span>Kalaburagi<span class="kn">ಕಲಬುರಗಿ · division HQ</span></span></li>
@@ -216,7 +219,7 @@
   <section class="slide map division mysuru" data-label="Mysuru division">
     <h2>Mysuru division <span class="kn">(ಮೈಸೂರು ವಿಭಾಗ)</span> · 8</h2>
     <div class="map-row">
-      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-mysuru@0 badges-mysuru@0 hq-dakshina-kannada@3 hq-kodagu@6"></div>
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-mysuru-steps@0 badges-mysuru@0 hq-dakshina-kannada@3 hq-kodagu@6"></div>
       <ul class="legend tight">
         <li class="num" data-n="1" data-step="1" style="--c:var(--c4)"><span>Udupi<span class="kn">ಉಡುಪಿ</span></span></li>
         <li class="num" data-n="2" data-step="2" style="--c:var(--c4)"><span>Chikkamagaluru<span class="kn">ಚಿಕ್ಕಮಗಳೂರು</span></span></li>
