@@ -271,6 +271,9 @@ label.color input { position: absolute; inset: 0; width: 100%; height: 100%; opa
 .brand-mark .kn { font-weight: 600; }
 .slide.title .brand-mark, .slide.end .brand-mark { background: rgba(0,0,0,.2); }
 
+/* Layout check: elements flagged by Deck.checkLayout() */
+.layout-bad { outline: 3px solid #FF2BB4 !important; outline-offset: 1px; }
+
 /* ---------- Steps ----------
    data-step="n"  hidden until step n, then fades in
    class="step"   same, numbered automatically in page order

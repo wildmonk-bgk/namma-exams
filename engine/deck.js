@@ -180,6 +180,7 @@
     s.querySelectorAll('[data-step], [data-on], [data-off]').forEach(e => {
       for (const k of ['step', 'on', 'off']) if (e.dataset[k]) max = Math.max(max, +e.dataset[k]);
     });
+    if (s.dataset.steps) max = Math.max(max, +s.dataset.steps);   // steps driven by scripts (e.g. a 3D scene)
     s._steps = max;
   }
 
@@ -225,7 +226,55 @@
     get pageId() { return pageId(); },
     get items() { return items().map(it => ({ ...it })); },
     setTool, insertPage,
+    checkLayout: () => checkLayout(),
   };
+
+  /* ---------- Layout check (menu, or C on the Mac) ----------
+     Walks every slide and step and lists text that spills out of its box, leaves the stage, or overlaps other text.
+     Offending elements get a red outline until the next check. */
+  async function checkLayout() {
+    const startSlide = cur, startStep = step, problems = [];
+    document.querySelectorAll('.layout-bad').forEach(e => e.classList.remove('layout-bad'));
+    const sr = () => stage.getBoundingClientRect();
+    const visible = e => { for (let n = e; n && n !== stage; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false; } return true; };
+    const isBox = e => { const cs = getComputedStyle(e); return (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0 || cs.overflow === 'hidden' || e.matches('li, td, th'); };
+    const textRect = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    for (let i = 0; i < slides.length; i++) {
+      const s = slides[i]; prepSlide(s);
+      for (let n = 0; n <= s._steps; n++) {
+        go(i, n);
+        await new Promise(r => setTimeout(r, 520));
+        const R = sr(), k = R.width / W, leaves = [];
+        s.querySelectorAll('*').forEach(e => {
+          if (e.closest('svg, .brand-mark, .t3-tags, canvas')) return;
+          const own = [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
+          if (!own || !visible(e)) return;
+          const t = textRect(e); if (!t.width) return;
+          leaves.push({ e, t });
+          const where = `slide ${i + 1} step ${n}: "${e.textContent.trim().slice(0, 40)}"`;
+          if (t.left < R.left + 8 * k || t.right > R.right - 8 * k || t.top < R.top + 4 * k || t.bottom > R.bottom - 4 * k) { problems.push(where + ' leaves the stage'); e.classList.add('layout-bad'); return; }
+          for (let b = e; b && b !== s; b = b.parentElement) {
+            if (!isBox(b)) continue;
+            const br = b.getBoundingClientRect();
+            const vt = t.height * .22;   // glyph boxes are taller than line boxes; allow for that vertically
+            if (t.left < br.left - 1 || t.right > br.right + 1 || t.top < br.top - vt || t.bottom > br.bottom + vt) { problems.push(where + ' spills out of its box'); e.classList.add('layout-bad'); }
+            else if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') { problems.push(where + ' is cut off'); e.classList.add('layout-bad'); }
+            break;
+          }
+        });
+        for (let a = 0; a < leaves.length; a++) for (let b = a + 1; b < leaves.length; b++) {
+          const A = leaves[a], B = leaves[b];
+          if (A.e.contains(B.e) || B.e.contains(A.e)) continue;
+          const ox = Math.min(A.t.right, B.t.right) - Math.max(A.t.left, B.t.left), oy = Math.min(A.t.bottom, B.t.bottom) - Math.max(A.t.top, B.t.top);
+          if (ox > 3 * k && oy > .35 * Math.min(A.t.height, B.t.height)) { problems.push(`slide ${i + 1} step ${n}: "${A.e.textContent.trim().slice(0, 25)}" overlaps "${B.e.textContent.trim().slice(0, 25)}"`); A.e.classList.add('layout-bad'); B.e.classList.add('layout-bad'); }
+        }
+      }
+    }
+    go(startSlide, startStep);
+    const uniq = [...new Set(problems)];
+    console.log(uniq.length ? 'Layout problems:\n' + uniq.join('\n') : 'Layout check: no problems');
+    return uniq;
+  }
 
   /* ---------- Blank pages inserted while teaching ---------- */
   function boardSlide(b) {
@@ -502,6 +551,7 @@
       saveNow(); inkDirty = liveDirty = true; requestDraw(); updatePageButtons(); closeMenu();
     });
     act('Reload latest version', () => forceRefresh());
+    act('Check layout', async () => { closeMenu(); const p = await checkLayout(); alert(p.length ? p.length + ' layout problems (outlined in red):\n\n' + p.slice(0, 15).join('\n') : 'Layout check: no problems found.'); });
     m._grid = el('div', 'menu-slides');
     const tip = el('div', 'menu-tip', 'Pencil writes with the selected tool · finger taps: right = next, left = back · swipe left/right · Hand button: Pencil taps change slides<br>Pen, highlighter or shapes: draw and hold to snap to a line, arrow, circle or rectangle<br>Mac: the mouse acts as the Pencil · ← → keys · P H E S L T K tools · Z undo · Y redo · G guides · M menu · F full screen');
     m.append(actions, m._grid, tip);
@@ -586,6 +636,7 @@
     touches.delete(e.pointerId);
     if (g.ignore || g.multi || (live && live.type === 'pen')) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (g.target.closest?.('[data-orbit]') && Math.hypot(dx, dy) > TAP_SLOP) return;   // a drag on a 3D scene turns it
     if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > 1.5 * Math.abs(dy)) { dx < 0 ? next() : prev(); return; }
     if (g.noTap || Math.hypot(dx, dy) > TAP_SLOP || now() - g.t > 700) return;
     if (g.target.closest?.(INTERACTIVE)) return;
@@ -610,6 +661,7 @@
       case 'Backspace': case 'Delete': if (sel) deleteSelection(); else prev(); break;
       case 'Escape': sel = null; liveDirty = true; requestDraw(); renderToolbar(); break;
       case 'g': stage.classList.toggle('show-guides'); break;
+      case 'c': checkLayout(); break;
       case 'm': openMenu(); break;
       case 'f': toggleFullscreen(); break;
       case 'z': undoInk(); break;
