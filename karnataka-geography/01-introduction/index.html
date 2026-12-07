@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Namma Exams">
+<meta name="theme-color" content="#0D1015">
+<link rel="apple-touch-icon" href="../../engine/icons/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="../../engine/deck.css">
+<title>01 Introduction: Karnataka in India · Namma Exams</title>
+<style>
+  /* ---- Title: India map as the hero, Karnataka glowing ---- */
+  .slide.title .hero { position: absolute; right: 40px; top: 20px; width: 560px; height: 680px; background: transparent; border-radius: 0; }
+  .slide.title .hero svg { filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+  .slide.title .hero [data-layer="base"] use { fill: #0a9a9a; }
+  .slide.title .hero [data-layer="states"] { stroke: rgba(255,255,255,.35); }
+  .slide.title .hero [data-layer="outline"] { stroke: #fff; stroke-width: 7; }
+  .slide.title .hero [data-layer="karnataka"] path { fill: var(--brand-yellow); stroke: #fff; stroke-width: 5; }
+  .slide.title .lesson-no { font-size: 32px; font-weight: 700; color: var(--brand-yellow); letter-spacing: .04em; }
+
+  /* ---- Where is Karnataka: zoom into the map ---- */
+  .slide.where .map-frame { width: 500px; height: 568px; flex: none; position: relative; background: #DCEBFA; }
+  .slide.where .map-frame svg { transition: transform 1.5s cubic-bezier(.7, 0, .3, 1); transform-origin: 28.5% 73.2%; }
+  .slide.where[data-at="2"] .map-frame svg, .slide.where[data-at="3"] .map-frame svg { transform: scale(2.3); }
+  .slide.where [data-layer="karnataka"] path { fill: var(--brand-teal); stroke: #fff; stroke-width: 6; filter: drop-shadow(0 0 18px rgba(0,128,128,.9)); }
+  .slide.where .pulse { position: absolute; left: 28.5%; top: 73.2%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 5px solid var(--brand-yellow); pointer-events: none; }
+  .slide.where .pulse.on { animation: ping 1.6s ease-out infinite; }
+  .slide.where[data-at="2"] .pulse, .slide.where[data-at="3"] .pulse { display: none; }
+  @keyframes ping { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+  .slide.where .facts { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+  .fact { display: flex; align-items: center; gap: 20px; font-weight: 600; }
+  .fact i { flex: none; width: 56px; height: 56px; border-radius: 16px; background: var(--c, var(--brand-teal)); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 28px; font-weight: 800; }
+  .fact .kn { display: block; font-size: .78em; color: var(--ink-soft); font-weight: 600; }
+
+  /* ---- Map slides: legend sizing, sea waves ---- */
+  .slide.map .map-row { gap: 30px; }
+  .slide.map .map-frame { background: #DCEBFA; box-shadow: inset 0 0 0 3px rgba(11,79,156,.12); }
+  .slide.map .legend { width: 400px; }
+  .slide.map [data-layer="sea"] path { animation: deck-bob 3s ease-in-out infinite; transform-box: fill-box; }
+  .slide.map [data-layer="sea"] path:nth-child(2) { animation-delay: 1s; }
+  .slide.map [data-layer="sea"] path:nth-child(3) { animation-delay: 2s; }
+  .legend li > span { display: flex; flex-direction: column; line-height: 1.1; }
+  .legend li .kn { font-size: .72em; color: var(--ink-soft); font-weight: 600; margin-top: 2px; }
+  .legend li.total { margin-top: 10px; padding-top: 18px; border-top: 3px solid var(--line); font-size: var(--fs-body); }
+  .legend li.total::before { display: none; }
+
+  /* ---- Extent: lat/long frame around the state (map box has the map's own aspect, 799:933) ---- */
+  .slide.extent .map-row { justify-content: flex-start; gap: 80px; padding-left: 70px; }
+  .slide.extent .map-box { position: relative; width: 445px; height: 520px; flex: none; }
+  .slide.extent .map-box .map-frame { width: 100%; height: 100%; background: transparent; box-shadow: none; }
+  .slide.extent .grid { position: absolute; left: 28.8%; right: 11.3%; top: 9.6%; bottom: 9.6%; border: 4px dashed var(--c6); border-radius: 6px; }
+  .slide.extent .coord { position: absolute; font-size: 26px; font-weight: 700; color: var(--c6); white-space: nowrap; background: rgba(255,253,247,.85); padding: 0 8px; border-radius: 8px; }
+  .slide.extent .coord.n { top: 2.5%; left: 58.7%; transform: translateX(-50%); }
+  .slide.extent .coord.s { bottom: 2.5%; left: 58.7%; transform: translateX(-50%); }
+  .slide.extent .coord.w { left: 28.8%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
+  .slide.extent .coord.e { right: 11.3%; top: 50%; transform: translate(50%, -50%) rotate(90deg); }
+  .slide.extent .measure { position: absolute; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--c1); }
+  .slide.extent .measure.ns { left: 101%; top: 9.6%; bottom: 9.6%; width: 54px; flex-direction: column; border-left: 6px solid var(--c1); }
+  .slide.extent .measure.ns span { writing-mode: vertical-rl; transform: rotate(180deg); margin-left: 6px; }
+  .slide.extent .measure.ns::before, .slide.extent .measure.ns::after { content: ''; position: absolute; left: -15px; border: 12px solid transparent; }
+  .slide.extent .measure.ns::before { top: -6px; border-bottom: 18px solid var(--c1); border-top: 0; }
+  .slide.extent .measure.ns::after { bottom: -6px; border-top: 18px solid var(--c1); border-bottom: 0; }
+  .slide.extent .measure.ew { left: 28.8%; right: 11.3%; top: 101%; height: 40px; border-top: 6px solid var(--c1); }
+  .slide.extent .measure.ew::before, .slide.extent .measure.ew::after { content: ''; position: absolute; top: -15px; border: 12px solid transparent; }
+  .slide.extent .measure.ew::before { left: -6px; border-right: 18px solid var(--c1); border-left: 0; }
+  .slide.extent .measure.ew::after { right: -6px; border-left: 18px solid var(--c1); border-right: 0; }
+  .slide.extent .side { align-self: center; display: flex; flex-direction: column; gap: 28px; width: 520px; }
+  .slide.extent .fact { font-size: var(--fs-label); }
+
+  /* ---- How big: bar race ---- */
+  .slide.size .bars { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .bar { display: grid; grid-template-columns: 250px 1fr 190px; align-items: center; gap: 16px; font-size: var(--fs-label); font-weight: 600; }
+  .bar b { height: 44px; border-radius: 10px; background: var(--c, var(--line)); width: 0; transition: width 1.2s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+  .slide.size[data-at="1"] .bar b, .slide.size[data-at="2"] .bar b, .slide.size[data-at="3"] .bar b { width: var(--w); }
+  .bar small { font-size: .85em; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+  .bar.me { color: var(--brand-teal-dark); }
+  .bar.me b { background: var(--brand-teal); }
+  .slide.size .callout { display: flex; gap: 40px; justify-content: center; }
+  .pill { padding: 10px 26px; border-radius: 999px; background: var(--brand-yellow); color: var(--ink); font-weight: 800; font-size: var(--fs-body); }
+  .pill.teal { background: var(--brand-teal); color: #fff; }
+
+  /* ---- Three lands: cross-section ---- */
+  .slide.lands .scene { flex: 1; min-height: 0; }
+  .slide.lands .scene svg { width: 100%; height: 100%; display: block; }
+  .scene text { font-weight: 700; }
+
+  /* ---- Timeline tweaks ---- */
+  .slide.diagram .timeline li { gap: 90px; }
+  .slide.diagram .timeline li small { display: block; font-size: .8em; font-weight: 500; color: var(--ink-soft); }
+
+  /* ---- At a glance ---- */
+  .glance { width: 100%; margin: auto 0; }
+  .glance td:first-child { font-weight: 700; color: var(--brand-teal-dark); width: 36%; }
+  .glance .kn { font-size: .78em; color: var(--ink-soft); margin-left: 8px; }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1. Title -->
+  <section class="slide title" data-chapter="Introduction">
+    <div class="map-frame hero" data-svg="../../assets/maps/india.svg" data-layers="states@0 outline@0 karnataka@0"></div>
+    <div class="lesson-no">Lesson 01 · ಪಾಠ 01</div>
+    <h1>Karnataka in India</h1>
+    <p class="course"><span class="kn">ಕರ್ನಾಟಕ ಭೂಗೋಳ: ಪರಿಚಯ</span><br>Karnataka Geography for KAS</p>
+  </section>
+
+  <!-- 2. Where is Karnataka? -->
+  <section class="slide illustration where map" data-label="Where is Karnataka?">
+    <h2>Where is Karnataka? <span class="kn">(ಕರ್ನಾಟಕ ಎಲ್ಲಿದೆ?)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/india.svg" data-layers="states@0 outline@0 karnataka@1">
+      </div>
+      <div class="facts">
+        <div class="fact rise" data-step="1"><i>1</i><span>South-west India<span class="kn">ದಕ್ಷಿಣ-ಪಶ್ಚಿಮ ಭಾರತ</span></span></div>
+        <div class="fact rise" data-step="2" style="--c:var(--c2)"><i>2</i><span>On the Deccan plateau<span class="kn">ದಖನ್ ಪ್ರಸ್ಥಭೂಮಿ</span></span></div>
+        <div class="fact rise" data-step="3" style="--c:var(--c5)"><i>3</i><span>Arabian Sea to the west<span class="kn">ಪಶ್ಚಿಮಕ್ಕೆ ಅರಬ್ಬೀ ಸಮುದ್ರ</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Neighbours -->
+  <section class="slide map" data-label="Neighbours">
+    <h2>Neighbours <span class="kn">(ನೆರೆಯ ರಾಜ್ಯಗಳು)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="outline@0 nb-goa nb-maharashtra nb-telangana nb-andhra-pradesh nb-tamil-nadu nb-kerala sea"></div>
+      <ul class="legend">
+        <li data-step="1" style="--c:var(--c3)"><span>Goa<span class="kn">ಗೋವಾ</span></span></li>
+        <li data-step="2" style="--c:var(--c3)"><span>Maharashtra<span class="kn">ಮಹಾರಾಷ್ಟ್ರ</span></span></li>
+        <li data-step="3" style="--c:var(--c3)"><span>Telangana<span class="kn">ತೆಲಂಗಾಣ</span></span></li>
+        <li data-step="4" style="--c:var(--c3)"><span>Andhra Pradesh<span class="kn">ಆಂಧ್ರ ಪ್ರದೇಶ</span></span></li>
+        <li data-step="5" style="--c:var(--c3)"><span>Tamil Nadu<span class="kn">ತಮಿಳುನಾಡು</span></span></li>
+        <li data-step="6" style="--c:var(--c3)"><span>Kerala<span class="kn">ಕೇರಳ</span></span></li>
+        <li class="line" data-step="7" style="--c:var(--water)"><span>Arabian Sea<span class="kn">ಅರಬ್ಬೀ ಸಮುದ್ರ</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Extent -->
+  <section class="slide map extent" data-label="Extent">
+    <h2>Extent <span class="kn">(ವಿಸ್ತಾರ)</span></h2>
+    <div class="map-row">
+      <div class="map-box">
+        <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="outline@0 districts@0"></div>
+        <div class="grid" data-step="1"></div>
+        <div class="coord n" data-step="1">18.5° N</div>
+        <div class="coord s" data-step="1">11.5° N</div>
+        <div class="coord w" data-step="2">74° E</div>
+        <div class="coord e" data-step="2">78.5° E</div>
+        <div class="measure ns" data-step="3"><span>≈ 750 km</span></div>
+        <div class="measure ew" data-step="4"><span>≈ 400 km</span></div>
+      </div>
+      <div class="side">
+        <div class="fact rise" data-step="1" style="--c:var(--c6)"><i>N</i><span>Latitude 11.5° – 18.5° N<span class="kn">ಅಕ್ಷಾಂಶ</span></span></div>
+        <div class="fact rise" data-step="2" style="--c:var(--c6)"><i>E</i><span>Longitude 74° – 78.5° E<span class="kn">ರೇಖಾಂಶ</span></span></div>
+        <div class="fact rise" data-step="3" style="--c:var(--c1)"><i>↕</i><span>North to south ≈ 750 km</span></div>
+        <div class="fact rise" data-step="4" style="--c:var(--c1)"><i>↔</i><span>East to west ≈ 400 km</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. How big? -->
+  <section class="slide diagram size" data-label="How big?">
+    <h2>How big? <span class="kn">(ಎಷ್ಟು ದೊಡ್ಡದು?)</span></h2>
+    <div class="bars">
+      <div class="bar" style="--w:100%;--c:var(--c1)"><span>Rajasthan</span><b></b><small>3,42,239 km²</small></div>
+      <div class="bar" style="--w:90%;--c:var(--c2)"><span>Madhya Pradesh</span><b></b><small>3,08,252 km²</small></div>
+      <div class="bar" style="--w:89.9%;--c:var(--c3)"><span>Maharashtra</span><b></b><small>3,07,713 km²</small></div>
+      <div class="bar" style="--w:70.4%;--c:var(--c4)"><span>Uttar Pradesh</span><b></b><small>2,40,928 km²</small></div>
+      <div class="bar" style="--w:57.3%;--c:var(--c6)"><span>Gujarat</span><b></b><small>1,96,244 km²</small></div>
+      <div class="bar me" style="--w:56%"><span>Karnataka</span><b></b><small>1,91,791 km²</small></div>
+    </div>
+    <div class="callout">
+      <span class="pill teal pop" data-step="2">6th largest state</span>
+      <span class="pill pop" data-step="3">5.83% of India</span>
+    </div>
+  </section>
+
+  <!-- 6. The coast -->
+  <section class="slide map" data-label="The coast">
+    <h2>The coast <span class="kn">(ಕರಾವಳಿ)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 sea@0 coastline coast-uttara-kannada coast-udupi coast-dakshina-kannada"></div>
+      <ul class="legend">
+        <li class="line" data-step="1" style="--c:var(--water-deep)"><span>Coastline 343 km<span class="kn">(2025 revision)</span></span></li>
+        <li data-step="2" style="--c:var(--water)"><span>Uttara Kannada<span class="kn">ಉತ್ತರ ಕನ್ನಡ</span></span></li>
+        <li data-step="3" style="--c:var(--water)"><span>Udupi<span class="kn">ಉಡುಪಿ</span></span></li>
+        <li data-step="4" style="--c:var(--water)"><span>Dakshina Kannada<span class="kn">ದಕ್ಷಿಣ ಕನ್ನಡ</span></span></li>
+        <li class="total" data-step="4">3 coastal districts</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Three lands -->
+  <section class="slide illustration lands" data-label="Three natural regions">
+    <h2>Three lands, west to east <span class="kn">(ಪ್ರಾಕೃತಿಕ ವಿಭಾಗಗಳು)</span></h2>
+    <div class="scene">
+      <svg viewBox="0 0 1150 520" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3FF"/><stop offset="1" stop-color="#EEF7FF"/></linearGradient>
+        </defs>
+        <rect width="1150" height="520" rx="22" fill="url(#sky2)"/>
+        <!-- sea -->
+        <path d="M0,400 L130,400 L130,520 L0,520 Z" fill="var(--water)"/>
+        <g stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"><path d="M20,425 q15,-10 30,0 t30,0"/><path d="M40,470 q15,-10 30,0 t30,0"/></g>
+        <!-- 1 Karavali: coastal plain -->
+        <g data-step="1">
+          <path d="M130,400 L300,392 L300,520 L130,520 Z" fill="var(--coast)"/>
+          <text x="215" y="470" text-anchor="middle" font-size="30" fill="var(--ink)">Karavali</text>
+          <text x="215" y="504" text-anchor="middle" font-size="26" fill="var(--ink)" class="kn">ಕರಾವಳಿ</text>
+        </g>
+        <!-- 2 Malnad: Western Ghats -->
+        <g data-step="2">
+          <path d="M300,392 L380,300 L430,170 L480,120 L520,200 L560,260 L620,310 L620,520 L300,520 Z" fill="var(--forest)"/>
+          <path d="M480,120 L520,200 L560,260 L620,310 L620,520 L470,520 Z" fill="var(--forest-dark)" opacity=".55"/>
+          <text x="470" y="420" text-anchor="middle" font-size="30" fill="#fff">Malnad</text>
+          <text x="470" y="454" text-anchor="middle" font-size="26" fill="#fff" class="kn">ಮಲೆನಾಡು</text>
+          <text x="470" y="490" text-anchor="middle" font-size="22" fill="#E3FFE8">Western Ghats</text>
+        </g>
+        <!-- 3 Maidan: plateau -->
+        <g data-step="3">
+          <path d="M620,310 L700,300 L1150,290 L1150,520 L620,520 Z" fill="var(--plateau)"/>
+          <text x="885" y="420" text-anchor="middle" font-size="30" fill="var(--ink)">Maidan</text>
+          <text x="885" y="454" text-anchor="middle" font-size="26" fill="var(--ink)" class="kn">ಬಯಲುಸೀಮೆ</text>
+          <text x="885" y="490" text-anchor="middle" font-size="22" fill="var(--ink-soft)">Deccan plateau</text>
+        </g>
+        <!-- direction -->
+        <text x="60" y="70" font-size="30" fill="var(--ink-soft)">WEST</text>
+        <text x="1090" y="70" text-anchor="end" font-size="30" fill="var(--ink-soft)">EAST</text>
+        <text x="65" y="455" text-anchor="middle" font-size="22" fill="#fff" font-weight="700">Arabian</text><text x="65" y="482" text-anchor="middle" font-size="22" fill="#fff" font-weight="700">Sea</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 8. Divisions and districts -->
+  <section class="slide map" data-label="4 divisions, 31 districts">
+    <h2>4 divisions, 31 districts <span class="kn">(ವಿಭಾಗಗಳು · ಜಿಲ್ಲೆಗಳು)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-belagavi division-bengaluru division-kalaburagi division-mysuru"></div>
+      <ul class="legend">
+        <li data-step="1" style="--c:var(--c1)"><span>Belagavi · 7<span class="kn">ಬೆಳಗಾವಿ</span></span></li>
+        <li data-step="2" style="--c:var(--c5)"><span>Bengaluru · 9<span class="kn">ಬೆಂಗಳೂರು</span></span></li>
+        <li data-step="3" style="--c:var(--c2)"><span>Kalaburagi · 7<span class="kn">ಕಲಬುರಗಿ</span></span></li>
+        <li data-step="4" style="--c:var(--c4)"><span>Mysuru · 8<span class="kn">ಮೈಸೂರು</span></span></li>
+        <li class="total" data-step="4">31 districts</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. Timeline -->
+  <section class="slide diagram" data-label="Mysore to Karnataka">
+    <h2>Mysore State to Karnataka</h2>
+    <ol class="timeline">
+      <li class="pop" data-step="1" style="--c:var(--c2)"><b>1 Nov 1956</b><span>Mysore State<small>States Reorganisation</small></span></li>
+      <li class="pop" data-step="2" style="--c:var(--brand-teal)"><b>1 Nov 1973</b><span>Renamed Karnataka<small>ಕರ್ನಾಟಕ</small></span></li>
+      <li class="pop" data-step="3" style="--c:var(--c3)"><b>1 November</b><span>Karnataka Rajyotsava<small>ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವ</small></span></li>
+    </ol>
+  </section>
+
+  <!-- 10. At a glance -->
+  <section class="slide diagram" data-label="At a glance">
+    <h2>Karnataka at a glance <span class="kn">(ಒಂದು ನೋಟ)</span></h2>
+    <table class="compare glance">
+      <tr class="rise" data-step="1"><td>Capital</td><td>Bengaluru<span class="kn">ಬೆಂಗಳೂರು</span></td></tr>
+      <tr class="rise" data-step="2"><td>Language</td><td>Kannada<span class="kn">ಕನ್ನಡ</span></td></tr>
+      <tr class="rise" data-step="3"><td>Population</td><td>6.11 crore (Census 2011)</td></tr>
+      <tr class="rise" data-step="4"><td>Districts</td><td>31 in 4 divisions</td></tr>
+      <tr class="rise" data-step="5"><td>State animal · bird</td><td>Elephant<span class="kn">ಆನೆ</span> · Indian roller<span class="kn">ನೀಲಕಂಠ</span></td></tr>
+      <tr class="rise" data-step="6"><td>State tree · flower</td><td>Sandalwood<span class="kn">ಶ್ರೀಗಂಧ</span> · Lotus<span class="kn">ಕಮಲ</span></td></tr>
+    </table>
+  </section>
+
+  <!-- 11. Blank map -->
+  <section class="slide blank-map" data-label="Blank map">
+    <h2>Mark the neighbours and the coast</h2>
+    <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="outline@0"></div>
+  </section>
+
+  <!-- 12. Whiteboard -->
+  <section class="slide whiteboard grid" data-label="Whiteboard"></section>
+
+  <!-- 13. Recap -->
+  <section class="slide recap">
+    <h2>Recap <span class="kn">(ಪುನರಾವಲೋಕನ)</span></h2>
+    <ul class="points">
+      <li class="step rise">South-west India: 6 neighbours + Arabian Sea</li>
+      <li class="step rise" style="--c:var(--c2)">1,91,791 km² · 6th largest · 5.83% of India</li>
+      <li class="step rise" style="--c:var(--water)">Coast 343 km · 3 coastal districts</li>
+      <li class="step rise" style="--c:var(--forest)">Karavali · Malnad · Maidan</li>
+      <li class="step rise" style="--c:var(--c6)">4 divisions · 31 districts · 1 Nov 1956</li>
+    </ul>
+  </section>
+
+  <!-- 14. End card -->
+  <section class="slide end" data-chapter="Next lesson">
+    <div class="left">
+      <div class="channel">Namma Exams <span class="kn">ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್</span></div>
+      <div class="handle">@namma-exams</div>
+      <div class="next"><small>Next lesson</small><b>02 · Divisions and districts</b></div>
+    </div>
+  </section>
+
+</main>
+<script src="../../engine/perfect-freehand.js"></script>
+<script src="../../engine/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Namma Exams">
+<meta name="theme-color" content="#0D1015">
+<link rel="apple-touch-icon" href="../../engine/icons/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="../../engine/deck.css">
+<title>02 Divisions and districts · Namma Exams</title>
+<style>
+  /* ---- Title: divisions shimmer in ---- */
+  .slide.title .hero { position: absolute; right: 30px; top: 10px; width: 600px; height: 700px; background: transparent; border-radius: 0; }
+  .slide.title .hero svg { filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+  .slide.title .hero [data-layer="base"] #neighbour-states, .slide.title .hero [data-layer="base"] [id$="neighbour-states"] { display: none; }
+  .slide.title .hero [data-layer="base"] use { fill: #0a9a9a; }
+  .slide.title .hero [data-layer^="division-"] { animation: shimmer 4s ease-in-out infinite; }
+  .slide.title .hero [data-layer="division-bengaluru"] { animation-delay: 1s; }
+  .slide.title .hero [data-layer="division-kalaburagi"] { animation-delay: 2s; }
+  .slide.title .hero [data-layer="division-mysuru"] { animation-delay: 3s; }
+  @keyframes shimmer { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .slide.title .lesson-no { font-size: 32px; font-weight: 700; color: var(--brand-yellow); letter-spacing: .04em; }
+
+  /* ---- Map slides ---- */
+  .slide.map .map-row { gap: 30px; }
+  .slide.map .map-frame { background: #DCEBFA; box-shadow: inset 0 0 0 3px rgba(11,79,156,.12); }
+  .slide.map .legend { width: 430px; }
+  .legend li > span { display: flex; flex-direction: column; line-height: 1.1; }
+  .legend li .kn { font-size: .72em; color: var(--ink-soft); font-weight: 600; margin-top: 2px; }
+  .legend li .hq { font-size: .72em; color: var(--c1); font-weight: 700; margin-top: 2px; }
+  .legend li.total { margin-top: 8px; padding-top: 16px; border-top: 3px solid var(--line); font-size: var(--fs-body); }
+  .legend li.total::before { display: none; }
+  .legend li.num::before { content: attr(data-n); width: 40px; height: 40px; border-radius: 50%; margin: 0 2px 0 0; display: grid; place-items: center; color: #fff; font-size: 22px; font-weight: 800; }
+  .legend.tight { gap: 10px; font-size: 28px; }
+  .legend.tight li.num::before { width: 34px; height: 34px; font-size: 19px; }
+
+  /* Division zoom: the frame has the map's own aspect (799:933), so percentages address map points */
+  .slide.division .map-frame { width: 490px; height: 572px; flex: none; }
+  .slide.division .map-frame svg { transition: transform 1.4s cubic-bezier(.7, 0, .3, 1); }
+  .slide.division.belagavi .map-frame svg { transform-origin: 45.1% 41.3%; }
+  .slide.division.belagavi:not([data-at="0"]) .map-frame svg { transform: translate(4.9%, 8.7%) scale(2); }
+  .slide.division.bengaluru .map-frame svg { transform-origin: 62.2% 66.2%; }
+  .slide.division.bengaluru:not([data-at="0"]) .map-frame svg { transform: translate(-12.2%, -16.2%) scale(1.6); }
+  .slide.division.kalaburagi .map-frame svg { transform-origin: 63.7% 32.5%; }
+  .slide.division.kalaburagi:not([data-at="0"]) .map-frame svg { transform: translate(-13.7%, 17.5%) scale(1.8); }
+  .slide.division.mysuru .map-frame svg { transform-origin: 56.3% 75.9%; }
+  .slide.division.mysuru:not([data-at="0"]) .map-frame svg { transform: translate(-6.3%, -25.9%) scale(1.9); }
+  .slide.division .legend { width: 560px; }
+  .slide.division .legend li { font-size: 28px; }
+  .slide.division .legend li.num::before { width: 34px; height: 34px; font-size: 19px; }
+  .slide.division.bengaluru .legend { gap: 6px; font-size: 25px; }
+  .slide.division.bengaluru .legend li .kn, .slide.division.bengaluru .legend li .hq { font-size: .66em; }
+  .badge, .pin { transform-box: fill-box; transform-origin: center; }
+
+  /* ---- Ladder (slide 2) and officers (slide 13) ---- */
+  .ladder { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .rung { display: grid; grid-template-columns: 70px 1fr 220px; align-items: center; gap: 18px; padding: 8px 18px; border-radius: 16px; background: var(--paper-2); font-weight: 600; }
+  .rung i { font-style: normal; width: 54px; height: 54px; border-radius: 14px; background: var(--c, var(--brand-teal)); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+  .rung .kn { font-size: .78em; color: var(--ink-soft); margin-left: 10px; }
+  .rung b { font-size: 40px; color: var(--brand-teal-dark); text-align: right; font-variant-numeric: tabular-nums; }
+  .rung small { display: block; font-size: 20px; color: var(--ink-soft); font-weight: 500; }
+  .rung.officer { grid-template-columns: 70px 1fr 1fr; }
+  .rung.officer em { font-style: normal; color: var(--c1); font-weight: 700; }
+
+  /* ---- Growth chart (slide 8) ---- */
+  .growth { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 18px; padding: 0 10px 10px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .col b { height: var(--h); width: 100%; border-radius: 14px 14px 6px 6px; background: var(--c, var(--brand-teal)); display: flex; align-items: flex-start; justify-content: center; color: #fff; font-size: 40px; font-weight: 800; padding-top: 8px; box-sizing: border-box; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+  .col.on b { transform: scaleY(1); }
+  .col span { font-size: 26px; font-weight: 700; color: var(--brand-teal-dark); }
+  .col small { font-size: 18px; line-height: 1.2; color: var(--ink-soft); text-align: center; min-height: 66px; }
+
+  /* ---- Renames (slide 9) ---- */
+  .chips { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; align-content: center; }
+  .chip { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 14px; background: var(--paper-2); font-size: 26px; font-weight: 600; white-space: nowrap; }
+  .chip s { color: var(--ink-soft); text-decoration-color: var(--c1); }
+  .chip::after { content: '→'; color: var(--c1); font-weight: 800; }
+  .chip span:last-child { order: 1; color: var(--brand-teal-dark); font-weight: 700; }
+  .chip.new { background: #FFF2B3; }
+
+  /* ---- Records (slide 10) ---- */
+  .slide.records .map-row { gap: 24px; }
+  .slide.records .map-frame { width: 420px; height: 490px; flex: none; }
+  .cards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: center; }
+  .card { border-radius: 18px; padding: 14px 18px; background: var(--paper-2); display: flex; flex-direction: column; gap: 2px; }
+  .card small { font-size: 20px; color: var(--ink-soft); font-weight: 600; }
+  .card b { font-size: 32px; color: var(--brand-teal-dark); line-height: 1.1; }
+  .card span { font-size: 24px; font-weight: 600; }
+
+  /* ---- Bengaluru split (slide 12) ---- */
+  .slide.gba .scene { flex: 1; display: flex; align-items: center; justify-content: center; gap: 50px; }
+  .slide.gba .scene svg { width: 520px; height: 520px; }
+  .slide.gba .sector { transition: transform .9s cubic-bezier(.2, .8, .2, 1); transform-box: fill-box; }
+  .slide.gba[data-at="3"] .sector.n, .slide.gba[data-at="4"] .sector.n { transform: translate(0, -26px); }
+  .slide.gba[data-at="3"] .sector.e, .slide.gba[data-at="4"] .sector.e { transform: translate(26px, 0); }
+  .slide.gba[data-at="3"] .sector.s, .slide.gba[data-at="4"] .sector.s { transform: translate(0, 26px); }
+  .slide.gba[data-at="3"] .sector.w, .slide.gba[data-at="4"] .sector.w { transform: translate(-26px, 0); }
+  .slide.gba .side { display: flex; flex-direction: column; gap: 26px; width: 520px; }
+  .fact { display: flex; align-items: center; gap: 20px; font-weight: 600; }
+  .fact i { flex: none; width: 56px; height: 56px; border-radius: 16px; background: var(--c, var(--brand-teal)); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 26px; font-weight: 800; }
+  .fact .kn { display: block; font-size: .78em; color: var(--ink-soft); font-weight: 600; }
+  .fact small { display: block; font-size: .72em; color: var(--ink-soft); font-weight: 500; }
+
+  /* ---- Spot the district (slide 14) ---- */
+  .slide.spot .map-frame { width: 520px; height: 607px; flex: none; }
+  .slide.spot .quiz { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .q { display: flex; align-items: center; gap: 16px; font-size: var(--fs-body); font-weight: 700; }
+  .q i { font-style: normal; width: 50px; height: 50px; border-radius: 50%; background: var(--brand-yellow); display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+  .q .ans { color: var(--brand-teal-dark); }
+  .q .ans .kn { font-size: .75em; color: var(--ink-soft); margin-left: 8px; }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1. Title -->
+  <section class="slide title" data-chapter="Divisions and districts">
+    <div class="map-frame hero" data-svg="../../assets/maps/karnataka.svg" data-layers="outline@0 districts@0 division-belagavi@0 division-bengaluru@0 division-kalaburagi@0 division-mysuru@0"></div>
+    <div class="lesson-no">Lesson 02 · ಪಾಠ 02</div>
+    <h1>Divisions and districts</h1>
+    <p class="course"><span class="kn">ವಿಭಾಗಗಳು ಮತ್ತು ಜಿಲ್ಲೆಗಳು</span><br>Karnataka Geography for KAS</p>
+  </section>
+
+  <!-- 2. The ladder -->
+  <section class="slide diagram" data-label="The administrative ladder">
+    <h2>How Karnataka is organised <span class="kn">(ಆಡಳಿತ ರಚನೆ)</span></h2>
+    <div class="ladder">
+      <div class="rung rise" data-step="1"><i>1</i><span>State<span class="kn">ರಾಜ್ಯ</span></span><b>1</b></div>
+      <div class="rung rise" data-step="2" style="--c:var(--c1)"><i>2</i><span>Revenue divisions<span class="kn">ಕಂದಾಯ ವಿಭಾಗಗಳು</span></span><b>4</b></div>
+      <div class="rung rise" data-step="3" style="--c:var(--c2)"><i>3</i><span>Districts<span class="kn">ಜಿಲ್ಲೆಗಳು</span></span><b>31</b></div>
+      <div class="rung rise" data-step="4" style="--c:var(--c4)"><i>4</i><span>Taluks<span class="kn">ತಾಲ್ಲೂಕುಗಳು</span></span><b>240</b></div>
+      <div class="rung rise" data-step="5" style="--c:var(--c5)"><i>5</i><span>Hoblis<span class="kn">ಹೋಬಳಿಗಳು</span></span><b><small>groups of villages</small></b></div>
+      <div class="rung rise" data-step="6" style="--c:var(--c6)"><i>6</i><span>Villages<span class="kn">ಗ್ರಾಮಗಳು</span></span><b>≈ 29,000<small>Census 2011</small></b></div>
+    </div>
+  </section>
+
+  <!-- 3. Four divisions -->
+  <section class="slide map" data-label="4 revenue divisions">
+    <h2>4 revenue divisions <span class="kn">(ಕಂದಾಯ ವಿಭಾಗಗಳು)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-belagavi@1 hq-division-belagavi@1 division-bengaluru@2 hq-bengaluru-urban@2 division-kalaburagi@3 hq-division-kalaburagi@3 division-mysuru@4 hq-division-mysuru@4"></div>
+      <ul class="legend">
+        <li data-step="1" style="--c:var(--c1)"><span>Belagavi · 7 districts<span class="kn">ಬೆಳಗಾವಿ · largest area, ≈ 28%</span></span></li>
+        <li data-step="2" style="--c:var(--c5)"><span>Bengaluru · 9 districts<span class="kn">ಬೆಂಗಳೂರು · most people, ≈ 37%</span></span></li>
+        <li data-step="3" style="--c:var(--c2)"><span>Kalaburagi · 7 districts<span class="kn">ಕಲಬುರಗಿ · Kalyana Karnataka</span></span></li>
+        <li data-step="4" style="--c:var(--c4)"><span>Mysuru · 8 districts<span class="kn">ಮೈಸೂರು · 2 coastal districts</span></span></li>
+        <li class="total" data-step="4">Regional Commissioner heads each</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Belagavi division -->
+  <section class="slide map division belagavi" data-label="Belagavi division">
+    <h2>Belagavi division <span class="kn">(ಬೆಳಗಾವಿ ವಿಭಾಗ)</span> · 7</h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-belagavi@0 badges-belagavi@0 hq-uttara-kannada@6"></div>
+      <ul class="legend tight">
+        <li class="num" data-n="1" data-step="1" style="--c:var(--c1)"><span>Belagavi<span class="kn">ಬೆಳಗಾವಿ · division HQ</span></span></li>
+        <li class="num" data-n="2" data-step="2" style="--c:var(--c1)"><span>Bagalkote<span class="kn">ಬಾಗಲಕೋಟೆ</span></span></li>
+        <li class="num" data-n="3" data-step="3" style="--c:var(--c1)"><span>Dharwada<span class="kn">ಧಾರವಾಡ</span></span></li>
+        <li class="num" data-n="4" data-step="4" style="--c:var(--c1)"><span>Gadaga<span class="kn">ಗದಗ</span></span></li>
+        <li class="num" data-n="5" data-step="5" style="--c:var(--c1)"><span>Haveri<span class="kn">ಹಾವೇರಿ</span></span></li>
+        <li class="num" data-n="6" data-step="6" style="--c:var(--c1)"><span>Uttara Kannada<span class="hq">HQ Karwar (ಕಾರವಾರ)</span></span></li>
+        <li class="num" data-n="7" data-step="7" style="--c:var(--c1)"><span>Vijayapura<span class="kn">ವಿಜಯಪುರ</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Bengaluru division -->
+  <section class="slide map division bengaluru" data-label="Bengaluru division">
+    <h2>Bengaluru division <span class="kn">(ಬೆಂಗಳೂರು ವಿಭಾಗ)</span> · 9</h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-bengaluru@0 badges-bengaluru@0 hq-bengaluru-rural@2 hq-bengaluru-south@3"></div>
+      <ul class="legend tight">
+        <li class="num" data-n="1" data-step="1" style="--c:var(--c5)"><span>Bengaluru Urban<span class="kn">ಬೆಂಗಳೂರು ನಗರ · division HQ</span></span></li>
+        <li class="num" data-n="2" data-step="2" style="--c:var(--c5)"><span>Bengaluru North (Rural)<span class="hq">HQ Doddaballapura · ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ</span></span></li>
+        <li class="num" data-n="3" data-step="3" style="--c:var(--c5)"><span>Bengaluru South (Ramanagara)<span class="hq">HQ Ramanagara · ಬೆಂಗಳೂರು ದಕ್ಷಿಣ</span></span></li>
+        <li class="num" data-n="4" data-step="4" style="--c:var(--c5)"><span>Chikkaballapura<span class="kn">ಚಿಕ್ಕಬಳ್ಳಾಪುರ</span></span></li>
+        <li class="num" data-n="5" data-step="5" style="--c:var(--c5)"><span>Chitradurga<span class="kn">ಚಿತ್ರದುರ್ಗ</span></span></li>
+        <li class="num" data-n="6" data-step="6" style="--c:var(--c5)"><span>Davanagere<span class="kn">ದಾವಣಗೆರೆ</span></span></li>
+        <li class="num" data-n="7" data-step="7" style="--c:var(--c5)"><span>Kolar<span class="kn">ಕೋಲಾರ</span></span></li>
+        <li class="num" data-n="8" data-step="8" style="--c:var(--c5)"><span>Shivamogga<span class="kn">ಶಿವಮೊಗ್ಗ</span></span></li>
+        <li class="num" data-n="9" data-step="9" style="--c:var(--c5)"><span>Tumakuru<span class="kn">ತುಮಕೂರು</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. Kalaburagi division -->
+  <section class="slide map division kalaburagi" data-label="Kalaburagi division">
+    <h2>Kalaburagi division <span class="kn">(ಕಲಬುರಗಿ ವಿಭಾಗ)</span> · 7</h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-kalaburagi@0 badges-kalaburagi@0 hq-vijayanagara@6"></div>
+      <ul class="legend tight">
+        <li class="num" data-n="1" data-step="1" style="--c:var(--c2)"><span>Kalaburagi<span class="kn">ಕಲಬುರಗಿ · division HQ</span></span></li>
+        <li class="num" data-n="2" data-step="2" style="--c:var(--c2)"><span>Ballari<span class="kn">ಬಳ್ಳಾರಿ</span></span></li>
+        <li class="num" data-n="3" data-step="3" style="--c:var(--c2)"><span>Bidar<span class="kn">ಬೀದರ್</span></span></li>
+        <li class="num" data-n="4" data-step="4" style="--c:var(--c2)"><span>Koppala<span class="kn">ಕೊಪ್ಪಳ</span></span></li>
+        <li class="num" data-n="5" data-step="5" style="--c:var(--c2)"><span>Raichuru<span class="kn">ರಾಯಚೂರು</span></span></li>
+        <li class="num" data-n="6" data-step="6" style="--c:var(--c2)"><span>Vijayanagara · newest, 2021<span class="hq">HQ Hosapete (ಹೊಸಪೇಟೆ)</span></span></li>
+        <li class="num" data-n="7" data-step="7" style="--c:var(--c2)"><span>Yadagiri<span class="kn">ಯಾದಗಿರಿ</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Mysuru division -->
+  <section class="slide map division mysuru" data-label="Mysuru division">
+    <h2>Mysuru division <span class="kn">(ಮೈಸೂರು ವಿಭಾಗ)</span> · 8</h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 division-mysuru@0 badges-mysuru@0 hq-dakshina-kannada@4 hq-kodagu@6"></div>
+      <ul class="legend tight">
+        <li class="num" data-n="1" data-step="1" style="--c:var(--c4)"><span>Mysuru<span class="kn">ಮೈಸೂರು · division HQ</span></span></li>
+        <li class="num" data-n="2" data-step="2" style="--c:var(--c4)"><span>Chamarajanagara<span class="kn">ಚಾಮರಾಜನಗರ</span></span></li>
+        <li class="num" data-n="3" data-step="3" style="--c:var(--c4)"><span>Chikkamagaluru<span class="kn">ಚಿಕ್ಕಮಗಳೂರು</span></span></li>
+        <li class="num" data-n="4" data-step="4" style="--c:var(--c4)"><span>Dakshina Kannada<span class="hq">HQ Mangaluru (ಮಂಗಳೂರು)</span></span></li>
+        <li class="num" data-n="5" data-step="5" style="--c:var(--c4)"><span>Hassan<span class="kn">ಹಾಸನ</span></span></li>
+        <li class="num" data-n="6" data-step="6" style="--c:var(--c4)"><span>Kodagu<span class="hq">HQ Madikeri (ಮಡಿಕೇರಿ)</span></span></li>
+        <li class="num" data-n="7" data-step="7" style="--c:var(--c4)"><span>Mandya<span class="kn">ಮಂಡ್ಯ</span></span></li>
+        <li class="num" data-n="8" data-step="8" style="--c:var(--c4)"><span>Udupi<span class="kn">ಉಡುಪಿ</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8. Growth of districts -->
+  <section class="slide diagram" data-label="19 to 31 districts">
+    <h2>19 → 31 districts <span class="kn">(ಜಿಲ್ಲೆಗಳ ಬೆಳವಣಿಗೆ)</span></h2>
+    <div class="growth">
+      <div class="col" data-on="1" style="--h:200px;--c:var(--c6)"><b>19</b><span>1956</span><small>Mysore State formed</small></div>
+      <div class="col" data-on="2" style="--h:210px;--c:var(--c5)"><b>20</b><span>1986</span><small>Bengaluru Urban · Bengaluru Rural</small></div>
+      <div class="col" data-on="3" style="--h:280px;--c:var(--c4)"><b>27</b><span>1997</span><small>Udupi, Chamarajanagara, Koppala, Bagalkote, Gadaga, Haveri, Davanagere</small></div>
+      <div class="col" data-on="4" style="--h:300px;--c:var(--c3)"><b>29</b><span>2007</span><small>Ramanagara · Chikkaballapura</small></div>
+      <div class="col" data-on="5" style="--h:310px;--c:var(--c2)"><b>30</b><span>2009–10</span><small>Yadagiri</small></div>
+      <div class="col" data-on="6" style="--h:320px;--c:var(--c1)"><b>31</b><span>2021</span><small>Vijayanagara</small></div>
+    </div>
+  </section>
+
+  <!-- 9. Renamed -->
+  <section class="slide diagram" data-label="Renamed districts">
+    <h2>Renamed: 2014 and 2025 <span class="kn">(ಹೆಸರು ಬದಲಾವಣೆ)</span></h2>
+    <div class="chips">
+      <div class="chip pop" data-step="1"><s>Bangalore</s><span>Bengaluru</span></div>
+      <div class="chip pop" data-step="1"><s>Mysore</s><span>Mysuru</span></div>
+      <div class="chip pop" data-step="1"><s>Belgaum</s><span>Belagavi</span></div>
+      <div class="chip pop" data-step="1"><s>Bellary</s><span>Ballari</span></div>
+      <div class="chip pop" data-step="2"><s>Bijapur</s><span>Vijayapura</span></div>
+      <div class="chip pop" data-step="2"><s>Gulbarga</s><span>Kalaburagi</span></div>
+      <div class="chip pop" data-step="2"><s>Shimoga</s><span>Shivamogga</span></div>
+      <div class="chip pop" data-step="2"><s>Tumkur</s><span>Tumakuru</span></div>
+      <div class="chip pop" data-step="3"><s>Chikmagalur</s><span>Chikkamagaluru</span></div>
+      <div class="chip pop" data-step="3"><s>Hospet</s><span>Hosapete</span></div>
+      <div class="chip pop" data-step="3"><s>Mangalore</s><span>Mangaluru</span></div>
+      <div class="chip pop" data-step="3"><s>Hubli</s><span>Hubballi</span></div>
+      <div class="chip new pop" data-step="4"><s>Ramanagara</s><span>Bengaluru South (23 May 2025)</span></div>
+      <div class="chip new pop" data-step="4"><s>Bengaluru Rural</s><span>Bengaluru North (2025, cabinet)</span></div>
+    </div>
+  </section>
+
+  <!-- 10. Records -->
+  <section class="slide map records" data-label="District records">
+    <h2>Records <span class="kn">(ದಾಖಲೆಗಳು)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 hl-belagavi@1 hl-bengaluru-urban@2 hl-kodagu@4"></div>
+      <div class="cards">
+        <div class="card pop" data-step="1"><small>Largest by area</small><b>Belagavi</b><span>13,415 km² · 15 taluks</span></div>
+        <div class="card pop" data-step="2"><small>Smallest by area</small><b>Bengaluru Urban</b><span>2,190 km²</span></div>
+        <div class="card pop" data-step="3"><small>Most people (2011)</small><b>Bengaluru Urban</b><span>96.2 lakh · 4,393 per km²</span></div>
+        <div class="card pop" data-step="4"><small>Fewest people (2011)</small><b>Kodagu</b><span>5.5 lakh · 135 per km²</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Border districts -->
+  <section class="slide map" data-label="Border districts">
+    <h2>Border districts <span class="kn">(ಗಡಿ ಜಿಲ್ಲೆಗಳು)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 border-goa border-maharashtra border-telangana border-andhra-pradesh border-tamil-nadu border-kerala"></div>
+      <ul class="legend tight">
+        <li data-step="1" style="--c:var(--c3)"><span>Goa · 2<span class="kn">Belagavi, Uttara Kannada</span></span></li>
+        <li data-step="2" style="--c:var(--c3)"><span>Maharashtra · 4<span class="kn">Belagavi, Vijayapura, Kalaburagi, Bidar</span></span></li>
+        <li data-step="3" style="--c:var(--c3)"><span>Telangana · 4<span class="kn">Bidar, Kalaburagi, Yadagiri, Raichuru</span></span></li>
+        <li data-step="4" style="--c:var(--c3)"><span>Andhra Pradesh · 6<span class="kn">Raichuru, Ballari, Chitradurga, Tumakuru, Chikkaballapura, Kolar</span></span></li>
+        <li data-step="5" style="--c:var(--c3)"><span>Tamil Nadu · 4<span class="kn">Kolar, Bengaluru Urban, Bengaluru South, Chamarajanagara</span></span></li>
+        <li data-step="6" style="--c:var(--c3)"><span>Kerala · 4<span class="kn">Chamarajanagara, Mysuru, Kodagu, Dakshina Kannada</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 12. Bengaluru is special -->
+  <section class="slide illustration gba" data-label="Greater Bengaluru">
+    <h2>Bengaluru is special <span class="kn">(ಬೃಹತ್ ಬೆಂಗಳೂರು)</span></h2>
+    <div class="scene">
+      <svg viewBox="0 0 520 520">
+        <g data-step="1">
+          <circle cx="260" cy="260" r="200" fill="var(--c5)" opacity=".18"/>
+          <circle cx="260" cy="260" r="200" fill="none" stroke="var(--c5)" stroke-width="6"/>
+          <text x="260" y="250" text-anchor="middle" font-size="40" font-weight="800" fill="var(--c5)" class="gba-old" data-off="3">BBMP</text>
+          <text x="260" y="292" text-anchor="middle" font-size="24" font-weight="600" fill="var(--ink-soft)" data-off="3">one corporation</text>
+        </g>
+        <g data-step="3" font-size="26" font-weight="800" fill="#fff" text-anchor="middle">
+          <g class="sector n"><path d="M260,260 L118,118 A200,200 0 0,1 402,118 Z" fill="var(--c5)"/><text x="260" y="130">North</text></g>
+          <g class="sector e"><path d="M260,260 L402,118 A200,200 0 0,1 402,402 Z" fill="var(--c4)"/><text x="400" y="268">East</text></g>
+          <g class="sector s"><path d="M260,260 L402,402 A200,200 0 0,1 118,402 Z" fill="var(--c2)"/><text x="260" y="410">South</text></g>
+          <g class="sector w"><path d="M260,260 L118,402 A200,200 0 0,1 118,118 Z" fill="var(--c6)"/><text x="122" y="268">West</text></g>
+          <circle cx="260" cy="260" r="72" fill="var(--c1)" stroke="#fff" stroke-width="6"/><text x="260" y="270">Central</text>
+        </g>
+      </svg>
+      <div class="side">
+        <div class="fact rise" data-step="1" style="--c:var(--c5)"><i>1</i><span>One city body: BBMP<small>Bruhat Bengaluru Mahanagara Palike, 2007</small></span></div>
+        <div class="fact rise" data-step="2" style="--c:var(--c1)"><i>2</i><span>Greater Bengaluru Governance Act<small>in force 15 May 2025</small></span></div>
+        <div class="fact rise" data-step="3" style="--c:var(--c4)"><i>3</i><span>5 city corporations<small>Central, East, West, North, South · 2 Sept 2025</small></span></div>
+        <div class="fact rise" data-step="4" style="--c:var(--c2)"><i>4</i><span>Greater Bengaluru Authority on top<small>plans for the whole city region</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Officers -->
+  <section class="slide diagram" data-label="Who runs what">
+    <h2>Who runs what <span class="kn">(ಅಧಿಕಾರಿಗಳು)</span></h2>
+    <div class="ladder">
+      <div class="rung officer rise" data-step="1" style="--c:var(--c1)"><i>1</i><span>Division<span class="kn">ವಿಭಾಗ</span></span><em>Regional Commissioner</em></div>
+      <div class="rung officer rise" data-step="2" style="--c:var(--c2)"><i>2</i><span>District<span class="kn">ಜಿಲ್ಲೆ</span></span><em>Deputy Commissioner</em></div>
+      <div class="rung officer rise" data-step="3" style="--c:var(--c3)"><i>3</i><span>Sub-division<span class="kn">ಉಪವಿಭಾಗ</span></span><em>Assistant Commissioner</em></div>
+      <div class="rung officer rise" data-step="4" style="--c:var(--c4)"><i>4</i><span>Taluk<span class="kn">ತಾಲ್ಲೂಕು</span></span><em>Tahsildar</em></div>
+      <div class="rung officer rise" data-step="5" style="--c:var(--c5)"><i>5</i><span>Hobli<span class="kn">ಹೋಬಳಿ</span></span><em>Revenue Inspector</em></div>
+      <div class="rung officer rise" data-step="6" style="--c:var(--c6)"><i>6</i><span>Village<span class="kn">ಗ್ರಾಮ</span></span><em>Village Accountant</em></div>
+    </div>
+  </section>
+
+  <!-- 14. Spot the district -->
+  <section class="slide map spot" data-label="Spot the district">
+    <h2>Spot the district <span class="kn">(ಯಾವ ಜಿಲ್ಲೆ?)</span></h2>
+    <div class="map-row">
+      <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 hl-udupi@1 name-udupi@2 hl-bidar@3 name-bidar@4 hl-kodagu@5 name-kodagu@6 hl-chitradurga@7 name-chitradurga@8 hl-vijayapura@9 name-vijayapura@10"></div>
+      <div class="quiz">
+        <div class="q" data-step="1"><i>1</i><span class="ans pop" data-step="2">Udupi<span class="kn">ಉಡುಪಿ</span></span></div>
+        <div class="q" data-step="3"><i>2</i><span class="ans pop" data-step="4">Bidar<span class="kn">ಬೀದರ್</span></span></div>
+        <div class="q" data-step="5"><i>3</i><span class="ans pop" data-step="6">Kodagu<span class="kn">ಕೊಡಗು</span></span></div>
+        <div class="q" data-step="7"><i>4</i><span class="ans pop" data-step="8">Chitradurga<span class="kn">ಚಿತ್ರದುರ್ಗ</span></span></div>
+        <div class="q" data-step="9"><i>5</i><span class="ans pop" data-step="10">Vijayapura<span class="kn">ವಿಜಯಪುರ</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Blank map -->
+  <section class="slide blank-map" data-label="Blank district map">
+    <h2>Mark the districts</h2>
+    <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0"></div>
+  </section>
+
+  <!-- 16. Whiteboard -->
+  <section class="slide whiteboard grid" data-label="Whiteboard"></section>
+
+  <!-- 17. Recap -->
+  <section class="slide recap">
+    <h2>Recap <span class="kn">(ಪುನರಾವಲೋಕನ)</span></h2>
+    <ul class="points">
+      <li class="step rise">4 divisions: Belagavi 7 · Bengaluru 9 · Kalaburagi 7 · Mysuru 8</li>
+      <li class="step rise" style="--c:var(--c2)">31 districts · 240 taluks · Vijayanagara newest (2021)</li>
+      <li class="step rise" style="--c:var(--c6)">19 (1956) → 20 → 27 → 29 → 30 → 31</li>
+      <li class="step rise" style="--c:var(--c1)">Largest Belagavi · smallest and most populous Bengaluru Urban</li>
+      <li class="step rise" style="--c:var(--c5)">Bengaluru: BBMP → GBA, 5 corporations (2025)</li>
+    </ul>
+  </section>
+
+  <!-- 18. End card -->
+  <section class="slide end" data-chapter="Next lesson">
+    <div class="left">
+      <div class="channel">Namma Exams <span class="kn">ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್</span></div>
+      <div class="handle">@namma-exams</div>
+      <div class="next"><small>Next lesson</small><b>03 · Physiography: Karavali, Malnad, Maidan</b></div>
+    </div>
+  </section>
+
+</main>
+<script src="../../engine/perfect-freehand.js"></script>
+<script src="../../engine/deck.js"></script>
+</body>
+</html>

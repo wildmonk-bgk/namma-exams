@@ -1,0 +1,23 @@
+.DS_Store
+# Finder duplicate of assets/brand (colon in the name)
+assets:brand:/
+# Private source material: never published
+notes/
+sources/
+Sources/
+# Only what the iPad app needs is published; everything else stays on the Mac
+CLAUDE.md
+README.md
+.claude/
+assets/maps/tools/
+assets/maps/*.json
+engine/notes.css
+engine/notes.js
+engine/mcq.css
+engine/make-*.sh
+engine/thumbnail.html
+**/notes.html
+**/notes.pdf
+**/mcq.html
+**/mcq.pdf
+**/sources.md
