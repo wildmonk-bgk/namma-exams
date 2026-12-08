@@ -30,7 +30,7 @@
         <div class="logo-wrap"><i class="ring r1"></i><i class="ring r2"></i><img class="logo" src="${BRAND}logo.png" alt=""></div>
         <h1 class="wm">${letters('Namma Exams')}</h1>
         <div class="wmk kn in" style="--d:1.4s">ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್</div>
-        <div class="tag in" style="--d:2s">Classes for KAS · KPSC · UPSC<i></i></div>
+        <div class="tag in" style="--d:2s">KAS · UPSC · Karnataka Group A &amp; B exams<i></i></div>
       </section>
 
       <section class="sc sB">

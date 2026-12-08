@@ -23,12 +23,13 @@ In this class:
 Chapters:
 [paste from the deck's Copy chapters button]
 
+Namma Exams: classes for KAS, UPSC and other Karnataka Group A and B exams.
 Subscribe: https://www.youtube.com/@namma-exams
 
 Map source: Survey of India, Government of India. State and district boundaries: DataMeet India community (CC BY); Vijayanagara district © OpenStreetMap contributors (ODbL). Elevation: GMTED2010 data courtesy of the U.S. Geological Survey. Natural-region boundaries are generalised by the channel; 3D height is exaggerated.
 
 ## Tags
-Karnataka physiography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, Karnataka geography, KAS geography, KPSC, KAS prelims, Karavali Malnad Maidan, ಕರಾವಳಿ ಮಲೆನಾಡು ಮೈದಾನ, Western Ghats Karnataka, ಪಶ್ಚಿಮ ಘಟ್ಟಗಳು, Mullayanagiri, highest peak of Karnataka, Kudremukh, Agumbe ghat, Shiradi ghat, Karnataka coastline, St Mary's Islands, Nandi Hills, Madhugiri, Tungabhadra, Karnataka plateau, Karnataka GK, FDA SDA geography, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
+Karnataka physiography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, Karnataka geography, KAS geography, KPSC, KAS prelims, Karavali Malnad Maidan, ಕರಾವಳಿ ಮಲೆನಾಡು ಮೈದಾನ, Western Ghats Karnataka, ಪಶ್ಚಿಮ ಘಟ್ಟಗಳು, Mullayanagiri, highest peak of Karnataka, Kudremukh, Agumbe ghat, Shiradi ghat, Karnataka coastline, St Mary's Islands, Nandi Hills, Madhugiri, Tungabhadra, Karnataka plateau, Karnataka GK, Karnataka Group A and B exams, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
 
 ## Hashtags
 #KAS #KarnatakaGeography #NammaExams

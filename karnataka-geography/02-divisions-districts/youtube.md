@@ -21,12 +21,13 @@ In this class:
 Chapters:
 [paste from the deck's Copy chapters button]
 
+Namma Exams: classes for KAS, UPSC and other Karnataka Group A and B exams.
 Subscribe: https://www.youtube.com/@namma-exams
 
 Map source: Survey of India, Government of India. State and district boundaries: DataMeet India community (CC BY); Vijayanagara district © OpenStreetMap contributors (ODbL).
 
 ## Tags
-Karnataka districts, ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು, Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, KAS mains, 31 districts of Karnataka, Karnataka revenue divisions, Belagavi division, Kalaburagi division, Mysuru division, Bengaluru division, Vijayanagara district, Bengaluru South district, Greater Bengaluru Authority, district headquarters Karnataka, Karnataka taluks, FDA SDA geography, PSI geography, Karnataka GK, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
+Karnataka districts, ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು, Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, KAS mains, 31 districts of Karnataka, Karnataka revenue divisions, Belagavi division, Kalaburagi division, Mysuru division, Bengaluru division, Vijayanagara district, Bengaluru South district, Greater Bengaluru Authority, district headquarters Karnataka, Karnataka taluks, Karnataka Group A and B exams, Karnataka GK, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
 
 ## Hashtags
 #KAS #KarnatakaDistricts #NammaExams

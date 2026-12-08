@@ -19,12 +19,13 @@ In this class:
 Chapters:
 [paste from the deck's Copy chapters button]
 
+Namma Exams: classes for KAS, UPSC and other Karnataka Group A and B exams.
 Subscribe: https://www.youtube.com/@namma-exams
 
 Map source: Survey of India, Government of India. State and district boundaries: DataMeet India community (CC BY); Vijayanagara district © OpenStreetMap contributors (ODbL).
 
 ## Tags
-Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, KAS mains, Karnataka geography in Kannada, Karnataka introduction, Karnataka location, Karnataka neighbouring states, Karnataka area, Karnataka districts, Karnataka coastline, Karavali Malnad Maidan, Karnataka revenue divisions, Mysore State 1956, Karnataka Rajyotsava, FDA SDA geography, PSI geography, Karnataka GK, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
+Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, KAS mains, Karnataka geography in Kannada, Karnataka introduction, Karnataka location, Karnataka neighbouring states, Karnataka area, Karnataka districts, Karnataka coastline, Karavali Malnad Maidan, Karnataka revenue divisions, Mysore State 1956, Karnataka Rajyotsava, Karnataka Group A and B exams, Karnataka GK, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
 
 ## Hashtags
 #KAS #KarnatakaGeography #NammaExams

@@ -25,12 +25,13 @@ In this class:
 Chapters:
 [paste from the deck's Copy chapters button]
 
+Namma Exams: classes for KAS, UPSC and other Karnataka Group A and B exams.
 Subscribe: https://www.youtube.com/@namma-exams
 
 Map source: Survey of India, Government of India. State and district boundaries: DataMeet India community (CC BY); Vijayanagara district © OpenStreetMap contributors (ODbL). Elevation: GMTED2010 data courtesy of the U.S. Geological Survey. 3D height is exaggerated; pass and river positions are generalised.
 
 ## Tags
-Western Ghats Karnataka, ಪಶ್ಚಿಮ ಘಟ್ಟಗಳು, Sahyadri, ಸಹ್ಯಾದ್ರಿ, Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, Malnad, ಮಲೆನಾಡು, Mullayanagiri, highest peak of Karnataka, Kudremukh, Baba Budangiri, Agumbe, Charmadi ghat, Shiradi ghat, Sampaje ghat, Talakaveri, Jog Falls, Western Ghats UNESCO, Kasturirangan report, Karnataka GK, FDA SDA geography, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
+Western Ghats Karnataka, ಪಶ್ಚಿಮ ಘಟ್ಟಗಳು, Sahyadri, ಸಹ್ಯಾದ್ರಿ, Karnataka geography, ಕರ್ನಾಟಕ ಭೂಗೋಳ, KAS geography, KPSC, KAS prelims, Malnad, ಮಲೆನಾಡು, Mullayanagiri, highest peak of Karnataka, Kudremukh, Baba Budangiri, Agumbe, Charmadi ghat, Shiradi ghat, Sampaje ghat, Talakaveri, Jog Falls, Western Ghats UNESCO, Kasturirangan report, Karnataka GK, Karnataka Group A and B exams, Namma Exams, ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್
 
 ## Hashtags
 #KAS #KarnatakaGeography #NammaExams
