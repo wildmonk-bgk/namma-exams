@@ -774,21 +774,32 @@
     if (ptrs.size === 1) {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       if (Math.hypot(dx, dy) < 2) return;
+      if (e.shiftKey || e.buttons === 4) { pan(dx, dy, r); p.x = e.clientX; p.y = e.clientY; return; }   // Mac: shift-drag (or middle button) moves the scene
       const dyaw = -dx / r.width * 220, dpitch = dy / r.height * 90, now = performance.now(), dts = Math.max(.008, (now - (vel.t || now - 16)) / 1000);
       cam.yaw += dyaw; cam.pitch = clamp(cam.pitch + dpitch, 6, 88);
       vel.yaw = vel.yaw * .6 + (dyaw / dts) * .4; vel.pitch = vel.pitch * .6 + (dpitch / dts) * .4; vel.t = now;
       tween = null; userMoved = true; zoomGoal = 0; spinV = 0;
     } else if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
-      const d0 = Math.hypot(a.x - b.x, a.y - b.y);
+      const d0 = Math.hypot(a.x - b.x, a.y - b.y), m0 = [(a.x + b.x) / 2, (a.y + b.y) / 2];
       p.x = e.clientX; p.y = e.clientY;
       const [a2, b2] = [...ptrs.values()];
-      const d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y);
+      const d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y), m1 = [(a2.x + b2.x) / 2, (a2.y + b2.y) / 2];
       if (d0 > 0 && d1 > 0) { cam.d = clamp(cam.d * d0 / d1, 25, 1600); zoomGoal = 0; }
+      pan(m1[0] - m0[0], m1[1] - m0[1], r);      // two fingers together: move the scene sideways and up/down
       tween = null; userMoved = true;
       return;
     }
     p.x = e.clientX; p.y = e.clientY;
+  }
+  // Slide the camera target over the ground so the scene follows the fingers (dx, dy in screen px of host rect r).
+  function pan(dx, dy, r) {
+    const kpp = 2 * cam.d * Math.tan(rad(17)) / r.height;    // km per screen pixel at the target (34° vertical fov)
+    const cy = rad(cam.yaw), fore = Math.max(.25, Math.sin(rad(cam.pitch)));
+    const rx = Math.cos(cy), rz = -Math.sin(cy), fx = -Math.sin(cy), fz = -Math.cos(cy);   // right and forward on the ground
+    cam.x -= (rx * dx - fx * dy / fore) * kpp; cam.z -= (rz * dx - fz * dy / fore) * kpp;
+    cam.x = clamp(cam.x, 0, (NX - 1) * CELL); cam.z = clamp(cam.z, 0, (NY - 1) * CELL);
+    tween = null; userMoved = true; spinV = 0; vel.yaw = vel.pitch = 0;
   }
   function onUp(e) { if (ptrs.has(e.pointerId) && performance.now() - vel.t > 80) { vel.yaw = vel.pitch = 0; } ptrs.delete(e.pointerId); }
   addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
@@ -800,7 +811,7 @@
     if (host && host !== el) unmount();
     host = el; scene = sc;
     el.prepend(canvas); el.append(ov);
-    if (!el.querySelector('.t3-hint') && el.hasAttribute('data-orbit')) { const hnt = document.createElement('div'); hnt.className = 't3-hint'; hnt.textContent = 'drag to turn · pinch to zoom'; el.append(hnt); }
+    if (!el.querySelector('.t3-hint') && el.hasAttribute('data-orbit')) { const hnt = document.createElement('div'); hnt.className = 't3-hint'; hnt.textContent = 'drag to turn · pinch to zoom · two fingers to move'; el.append(hnt); }
     if (!el._t3) { el._t3 = true; el.addEventListener('pointerdown', onDown); el.addEventListener('wheel', e => { e.preventDefault(); zoomGoal = clamp((zoomGoal || cam.d) * (1 + e.deltaY * .0015), 25, 1600); tween = null; userMoved = true; }, { passive: false }); }
     buildTags();
     (scene.roads || []).forEach(r => { r._t = 0; });

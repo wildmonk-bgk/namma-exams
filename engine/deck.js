@@ -73,6 +73,9 @@
   let toolbar = {}, bottom = {};
   // Navigation
   let slides = [], cur = -1, step = 0, scale = 1, stageRect = null;
+  // Pinch zoom of the whole slide: z (1 = fit), pan x/y in screen px inside the clip box; geom is the fitted stage box.
+  const view = { z: 1, x: 0, y: 0 }, ZOOM_MAX = 5;
+  let clip = null, pinch = null, geom = null, zoomBtn = null;
   // Ink: pages[pageId] = array of items; hist[pageId] = { undo: [], redo: [] }
   let pages = {}, hist = {}, boards = [], boardCount = 0, saveTimer = 0;
   let live = null, sel = null, textEdit = null, lastPenUp = -1e9, wakeLock = null;
@@ -196,9 +199,11 @@
       cancelLive();
       sel = null;
       const old = slides[cur];
-      if (old && old !== s) { old.classList.remove('active'); old.dispatchEvent(new CustomEvent('deck:leave', { bubbles: true })); }
+      if (old && old !== s) { old.classList.remove('active'); old.dispatchEvent(new CustomEvent('deck:leave', { bubbles: true })); old.querySelectorAll('.box-collapsed').forEach(b => b.classList.remove('box-collapsed')); }
+      resetView();
       cur = i;
       s.classList.add('active');
+      addCollapsers(s);
       inkWrap.classList.toggle('dark', s.classList.contains('dark'));
       inkDirty = liveDirty = true;
       requestDraw();
@@ -230,16 +235,56 @@
     checkLayout: () => checkLayout(),
   };
 
+  /* ---------- Collapsible text boxes ----------
+     Every caption card on a slide gets a small (–) button: a tap folds the card to a one-line pill (its title), so the
+     slide underneath is free for the Pencil; (+) opens it again. Boxes are found by their background or border,
+     outermost first; opt in with data-collapse, out with data-no-collapse. Cards open again when the slide is left. */
+  const BOX_HINT = '.hud, .side, .legend, .card, .title-card, .title-plate, .tile, .c5, .lf, .word, .cards > *, [data-collapse]';
+  function addCollapsers(s) {
+    if (s._boxed) return; s._boxed = true;
+    const skip = 'svg, .map-frame, .terrain3d, .brand-mark, .guides, .ink-text-edit, .t3-tags, .box-toggle, .box-title, [data-no-collapse]';
+    const cell = e => { const p = e.parentElement; if (!p || p.parentElement !== s) return false; const d = getComputedStyle(p).display; return (d === 'grid' || d === 'flex') && e.offsetWidth >= 200 && e.offsetHeight >= 120; };   // a column or card of a layout grid
+    const painted = e => { const cs = getComputedStyle(e); return (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0; };
+    // a grid cell counts only when it is not itself a group of painted cards (then each card gets its own button)
+    const boxy = e => e.matches(BOX_HINT) || painted(e) || (cell(e) && ![...e.children].some(c => painted(c) && c.textContent.trim()));
+    const found = [];
+    for (const e of s.querySelectorAll('*')) {
+      if (e.closest(skip) || e.closest('.slide') !== s) continue;
+      if (!e.textContent.trim() || !boxy(e)) continue;
+      // a panel that holds a map or a big drawing is not a text box: its caption cards inside get the buttons instead
+      if (e.querySelector('.map-frame, .terrain3d, canvas') || [...e.querySelectorAll('svg')].some(v => v.offsetHeight > 120 || v.getBoundingClientRect().height > 120 * scale)) continue;
+      const cs = getComputedStyle(e);
+      if (cs.display === 'inline' || cs.display === 'contents') continue;
+      if (found.some(f => f.contains(e))) continue;          // outermost box only
+      if (!e.matches(BOX_HINT) && (e.offsetWidth < 110 || e.offsetHeight < 44)) continue;   // hinted cards may still be empty (step-revealed)
+      found.push(e);
+    }
+    for (const box of found) {
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      const head = box.querySelector('h1, h2, h3, b, .kick, strong');
+      const title = (head ? head.textContent : box.textContent).trim().replace(/\s+/g, ' ').slice(0, 28);
+      const pill = el('span', 'box-title', title);
+      const btn = button('–', 'Collapse this box', () => {
+        const c = box.classList.toggle('box-collapsed');
+        btn.textContent = c ? '+' : '–'; btn.title = c ? 'Open this box' : 'Collapse this box';
+      }, 'box-toggle');
+      box.append(pill, btn);
+    }
+  }
+
   /* ---------- Layout check (menu, or C on the Mac) ----------
      Walks every slide and step and lists text that spills out of its box, leaves the stage, or overlaps other text.
      Offending elements get a red outline until the next check. */
   async function checkLayout() {
     const startSlide = cur, startStep = step, problems = [];
+    resetView();
+    stage.classList.add('layout-checking');   // hides the collapse buttons, which sit on the corner outside their box
     document.querySelectorAll('.layout-bad').forEach(e => e.classList.remove('layout-bad'));
     const sr = () => stage.getBoundingClientRect();
     const visible = e => { for (let n = e; n && n !== stage; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05) return false; } return true; };
     const isBox = e => { const cs = getComputedStyle(e); return (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0 || cs.overflow === 'hidden' || e.matches('li, td, th'); };
     const textRect = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    const rotated = (e, upto) => { for (let n = e; n; n = n === upto ? null : n.parentElement) { const m = getComputedStyle(n).transform.match(/^matrix\(([^)]+)\)/); if (m && Math.abs(+m[1].split(',')[1]) > .01) return true; } return false; };
     for (let i = 0; i < slides.length; i++) {
       const s = slides[i]; prepSlide(s);
       for (let n = 0; n <= s._steps; n++) {
@@ -247,7 +292,7 @@
         await new Promise(r => setTimeout(r, 520));
         const R = sr(), k = R.width / W, leaves = [];
         s.querySelectorAll('*').forEach(e => {
-          if (e.closest('svg, .brand-mark, .t3-tags, canvas')) return;
+          if (e.closest('svg, .brand-mark, .t3-tags, canvas, .box-toggle, .box-title')) return;
           const own = [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim());
           if (!own || !visible(e)) return;
           const t = textRect(e); if (!t.width) return;
@@ -258,6 +303,7 @@
             if (!isBox(b)) continue;
             const br = b.getBoundingClientRect();
             const vt = t.height * .22;   // glyph boxes are taller than line boxes; allow for that vertically
+            if (rotated(e, b)) break;    // a rotated label: its range rect is axis-aligned, so the spill test means nothing
             if (t.left < br.left - 1 || t.right > br.right + 1 || t.top < br.top - vt || t.bottom > br.bottom + vt) { problems.push(where + ' spills out of its box'); e.classList.add('layout-bad'); }
             else if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') { problems.push(where + ' is cut off'); e.classList.add('layout-bad'); }
             break;
@@ -271,7 +317,7 @@
         }
       }
     }
-    go(startSlide, startStep);
+    stage.classList.remove('layout-checking'); go(startSlide, startStep);
     const uniq = [...new Set(problems)];
     console.log(uniq.length ? 'Layout problems:\n' + uniq.join('\n') : 'Layout check: no problems');
     return uniq;
@@ -324,6 +370,8 @@
     liveCanvas = el('canvas', 'ink-layer');
     laserCanvas = el('canvas', 'ink-layer');
     stage.append(deckEl, el('div', 'guides'));
+    clip = el('div', 'stage-clip');       // clips the stage when it is pinch-zoomed
+    clip.append(stage);
     // Ink canvases sit outside the scaled stage, sized to it in real screen pixels, so strokes are never resampled.
     inkWrap = el('div', 'ink-wrap');
     inkWrap.append(hlCanvas, inkCanvas, liveCanvas, laserCanvas);
@@ -336,7 +384,7 @@
     menu = buildMenu();
     probe = el('div');
     probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-    document.body.append(stage, inkWrap, bandTop, bandBottom, menu, probe);
+    document.body.append(clip, inkWrap, bandTop, bandBottom, menu, probe);
   }
 
   /* Buttons act on pointerup (finger, Pencil and mouse alike), so they never depend on iOS turning a tap into a click.
@@ -469,8 +517,10 @@
     counterEl = el('div', 'counter');
     dotsEl = el('div', 'dots');
     ctr.append(counterEl, dotsEl);
+    zoomBtn = button('1×', 'Zoomed in: tap to fit the slide again', resetView, 'band-link zoom');
+    zoomBtn.hidden = true;
     // Band arrows jump whole slides (screen taps and swipes step through reveals).
-    mid.append(button(ICONS.prev, 'Previous slide', () => go(cur - 1, 0)), ctr, button(ICONS.next, 'Next slide', () => go(cur + 1, 0)));
+    mid.append(button(ICONS.prev, 'Previous slide', () => go(cur - 1, 0)), ctr, button(ICONS.next, 'Next slide', () => go(cur + 1, 0)), zoomBtn);
 
     const right = el('div', 'band-side right');
     bottom.undo = button(ICONS.undo, 'Undo', undoInk);
@@ -509,7 +559,7 @@
     const dpr = devicePixelRatio || 1, px = v => Math.round(v * dpr) / dpr;    // align to device pixels
     const x = px(sa.l + (availW - sw) / 2);
     const y = px(sa.t + BAND_MIN + (availH - sh) / 2);
-    stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    Object.assign(clip.style, { left: x + 'px', top: y + 'px', width: sw + 'px', height: sh + 'px' });
     bandTop.style.height = y + 'px';
     bandBottom.style.top = (y + sh) + 'px';
     bandBottom.style.height = (vh - y - sh) + 'px';
@@ -517,14 +567,43 @@
     // One canvas pixel per device pixel: the canvas is drawn at screen size, not scaled by CSS.
     const cw = Math.round(sw * dpr), ch = Math.round(sh * dpr);
     Object.assign(inkWrap.style, { left: x + 'px', top: y + 'px', width: cw / dpr + 'px', height: ch / dpr + 'px' });
-    for (const c of [hlCanvas, inkCanvas, liveCanvas, laserCanvas]) {
-      c.width = cw;
-      c.height = ch;
-      c.getContext('2d').setTransform(cw / W, 0, 0, ch / H, 0, 0);
-    }
+    for (const c of [hlCanvas, inkCanvas, liveCanvas, laserCanvas]) { c.width = cw; c.height = ch; }
+    geom = { sw, sh, cw, ch, dpr };
+    applyView();
+  }
+
+  /* ---------- Pinch zoom of the slide ----------
+     The stage scales inside its clip box; the ink canvases stay at screen size and map stage coordinates through the
+     same zoom and pan, so strokes stay crisp and aligned at every zoom. */
+  function applyView() {
+    if (!geom) return;
+    const { sw, sh, cw, ch, dpr } = geom, z = view.z;
+    view.x = clamp(view.x, sw - sw * z, 0);
+    view.y = clamp(view.y, sh - sh * z, 0);
+    stage.style.transform = `translate(${view.x}px, ${view.y}px) scale(${scale * z})`;
+    for (const c of [hlCanvas, inkCanvas, liveCanvas, laserCanvas]) c.getContext('2d').setTransform(cw / W * z, 0, 0, ch / H * z, view.x * dpr, view.y * dpr);
+    if (zoomBtn) { zoomBtn.hidden = z === 1; zoomBtn.textContent = z.toFixed(1).replace(/\.0$/, '') + '×'; }
     stageRect = null;
     inkDirty = liveDirty = true;
     requestDraw();
+  }
+  function resetView() { if (view.z === 1 && !view.x && !view.y) return; view.z = 1; view.x = view.y = 0; applyView(); }
+  // Zoom to factor z keeping the screen point (cx, cy) (clip coordinates) over the same spot of the slide.
+  function zoomAt(z, cx, cy) {
+    z = clamp(z, 1, ZOOM_MAX);
+    if (z < 1.04) { resetView(); return; }
+    view.x = cx - (cx - view.x) * z / view.z;
+    view.y = cy - (cy - view.y) * z / view.z;
+    view.z = z;
+    applyView();
+  }
+  function clipPoint(e) { const r = clip.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function onWheel(e) {
+    if (e.target.closest('[data-orbit]')) return;    // the 3D viewer zooms itself
+    e.preventDefault();
+    const [cx, cy] = clipPoint(e);
+    if (e.ctrlKey || e.metaKey) zoomAt(view.z * Math.exp(-e.deltaY * 0.01), cx, cy);   // trackpad pinch arrives as ctrl+wheel
+    else if (view.z > 1) { view.x -= e.deltaX; view.y -= e.deltaY; applyView(); }
   }
 
   function updateCounter() {
@@ -554,7 +633,7 @@
     act('Reload latest version', () => forceRefresh());
     act('Check layout', async () => { closeMenu(); const p = await checkLayout(); alert(p.length ? p.length + ' layout problems (outlined in red):\n\n' + p.slice(0, 15).join('\n') : 'Layout check: no problems found.'); });
     m._grid = el('div', 'menu-slides');
-    const tip = el('div', 'menu-tip', 'Pencil writes with the selected tool · finger taps: right = next, left = back · swipe left/right · Hand button: Pencil taps change slides<br>Pen, highlighter or shapes: draw and hold to snap to a line, arrow, circle or rectangle<br>Mac: the mouse acts as the Pencil · ← → keys · P H E S L T K tools · Z undo · Y redo · G guides · M menu · F full screen');
+    const tip = el('div', 'menu-tip', 'Pencil writes with the selected tool · finger taps: right = next, left = back · swipe left/right · Hand button: Pencil taps change slides<br>Pen, highlighter or shapes: draw and hold to snap to a line, arrow, circle or rectangle<br>Pinch with two fingers to zoom the slide, drag to move it, tap the ×-button to fit · (–) on a caption card folds it away<br>Mac: the mouse acts as the Pencil · ← → keys · P H E S L T K tools · Z undo · Y redo · G guides · M menu · F full screen · ctrl+wheel or + − 0 zoom');
     m.append(actions, m._grid, tip);
     return m;
   }
@@ -584,6 +663,7 @@
     addEventListener('pointercancel', onCancel);
     stage.addEventListener('contextmenu', e => e.preventDefault());
     stage.addEventListener('gesturestart', e => e.preventDefault());
+    clip.addEventListener('wheel', onWheel, { passive: false });
     addEventListener('keydown', onKey);
     addEventListener('pagehide', () => { saveChapters(); saveNow(); });
     document.addEventListener('visibilitychange', () => {
@@ -594,7 +674,7 @@
 
   function onDown(e) {
     keepAwake();
-    if (e.target.closest('.ink-text-edit')) return;
+    if (e.target.closest('.ink-text-edit, .box-toggle')) return;
     if (e.pointerType === 'touch') return touchDown(e);
     if (e.button > 0) return;
     if (pref.hand) return navDown(e);
@@ -611,12 +691,40 @@
     const palm = (live && live.type === 'pen') || e.width > PALM_SIZE || e.height > PALM_SIZE;
     navDown(e, { ignore: palm, noTap: now() - lastPenUp < PALM_MS });
     if (touches.size > 1) for (const g of touches.values()) g.multi = true;
+    // Two fingers on the slide (not on a 3D scene, which zooms itself): pinch to zoom the slide, drag to pan it.
+    if (touches.size === 2 && ![...touches.values()].some(g => g.target.closest?.('[data-orbit]'))) {
+      const [a, b] = [...touches.values()].map(g => [g.cx, g.cy]);
+      const [cx, cy] = clipPoint({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 });
+      pinch = { ids: [...touches.keys()], d0: Math.hypot(a[0] - b[0], a[1] - b[1]), z0: view.z, sx: (cx - view.x) / view.z, sy: (cy - view.y) / view.z };
+    } else pinch = null;
   }
   function navDown(e, o = {}) {
-    touches.set(e.pointerId, { x: e.clientX, y: e.clientY, t: now(), target: e.target, ...o });
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, t: now(), target: e.target, ...o });
   }
 
   function onMove(e) {
+    const g = touches.get(e.pointerId);
+    if (g) {
+      g.cx = e.clientX; g.cy = e.clientY;
+      if (pinch && pinch.ids.includes(e.pointerId) && pinch.ids.every(id => touches.has(id))) {
+        const [a, b] = pinch.ids.map(id => touches.get(id)).map(t => [t.cx, t.cy]);
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const [cx, cy] = clipPoint({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 });
+        const z = clamp(pinch.z0 * d / Math.max(1, pinch.d0), 1, ZOOM_MAX);
+        if (z < 1.04) resetView();
+        else { view.z = z; view.x = cx - pinch.sx * z; view.y = cy - pinch.sy * z; applyView(); }
+        return;
+      }
+      // One finger on a zoomed slide pans it (a tap still turns the page)
+      if (!live && view.z > 1 && touches.size === 1 && !g.ignore && !g.target.closest?.('[data-orbit]')) {
+        if (g.panned || Math.hypot(e.clientX - g.x, e.clientY - g.y) > TAP_SLOP) {
+          const lx = g.lx ?? g.x, ly = g.ly ?? g.y;
+          view.x += e.clientX - lx; view.y += e.clientY - ly; applyView();
+          g.lx = e.clientX; g.ly = e.clientY; g.panned = true;
+        }
+        return;
+      }
+    }
     if (!live || e.pointerId !== live.pid) return;
     const list = e.getCoalescedEvents?.() || [];
     for (const ev of list.length ? list : [e]) toolMove(point(ev), ev);
@@ -635,7 +743,8 @@
     const g = touches.get(e.pointerId);
     if (!g) return;
     touches.delete(e.pointerId);
-    if (g.ignore || g.multi || (live && live.type === 'pen')) return;
+    if (pinch && pinch.ids.includes(e.pointerId)) pinch = null;
+    if (g.ignore || g.multi || g.panned || (live && live.type === 'pen')) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (g.target.closest?.('[data-orbit]') && Math.hypot(dx, dy) > TAP_SLOP) return;   // a drag on a 3D scene turns it
     if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > 1.5 * Math.abs(dy)) { dx < 0 ? next() : prev(); return; }
@@ -662,6 +771,9 @@
       case 'Backspace': case 'Delete': if (sel) deleteSelection(); else prev(); break;
       case 'Escape': sel = null; liveDirty = true; requestDraw(); renderToolbar(); break;
       case 'g': stage.classList.toggle('show-guides'); break;
+      case '0': resetView(); break;
+      case '=': case '+': zoomAt(view.z * 1.25, geom.sw / 2, geom.sh / 2); break;
+      case '-': zoomAt(view.z / 1.25, geom.sw / 2, geom.sh / 2); break;
       case 'c': checkLayout(); break;
       case 'm': openMenu(); break;
       case 'f': toggleFullscreen(); break;
