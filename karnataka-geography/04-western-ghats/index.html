@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Namma Exams">
+<meta name="theme-color" content="#0D1015">
+<link rel="apple-touch-icon" href="../../engine/icons/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="../../engine/deck.css">
+<title>04 Western Ghats · Namma Exams</title>
+<style>
+  /* =========================================================
+     Lesson 04 identity: "The Wall of the West"
+     A walk along the crest from north to south. Dark-glass field cards with a monsoon-green edge,
+     a crest tracker that moves south as the class goes on, and full-bleed 3D relief.
+     ========================================================= */
+  .slide { --fs-h2: 34px; --fs-body: 22px; --fs-label: 18px; --accent: #43A047; --ink2: #0F1C14; padding: 0; }
+  .slide .stage3d { position: absolute; inset: 0; }
+
+  /* heading plate, top left: a green edge like a notebook tab */
+  .hud { position: absolute; left: 64px; top: 36px; z-index: 4; max-width: 600px; padding: 12px 22px 14px 24px; border-radius: 6px 18px 18px 6px;
+    background: rgba(14, 28, 20, .86); color: #fff; border-left: 8px solid var(--accent); box-shadow: 0 8px 28px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .kick { font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #9CE39F; line-height: 1.2; }
+  .hud h2 { font-size: var(--fs-h2); line-height: 1.12; color: #fff; margin-top: 2px; }
+  .hud .kn { display: block; font-size: 18px; color: #C9E6CB; font-weight: 600; margin-top: 2px; }
+
+  /* field cards, right: facts stack up as the class goes */
+  .side { position: absolute; right: 64px; top: 36px; z-index: 4; width: 330px; padding: 12px 14px; border-radius: 16px;
+    background: rgba(14, 28, 20, .86); color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; gap: 9px; }
+  .side.low { top: auto; bottom: 40px; }
+  .side.wide { width: 400px; }
+  .fx { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 18px; line-height: 1.25; font-weight: 600; color: #E8F1E9; }
+  .fx > i { width: 30px; height: 30px; border-radius: 9px; background: var(--c, var(--accent)); color: #fff; font-style: normal; font-size: 15px; font-weight: 800; display: grid; place-items: center; }
+  .fx b { display: block; font-size: 20px; color: var(--c2, #FFD000); line-height: 1.15; }
+  .fx small { display: block; font-size: 15px; color: #B8CDBB; font-weight: 500; }
+  .side > [data-step]:not(.on) { display: none; }
+  .side > [data-step].on { animation: fxin .55s cubic-bezier(.2,.8,.2,1); }
+  @keyframes fxin { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .side:not(:has(> .on)) { opacity: 0; }
+  .side { transition: opacity .3s; }
+
+  /* crest tracker: a north→south strip, bottom centre, the dot moves as the camera flies south */
+  .crest { position: absolute; left: 470px; width: 340px; bottom: 44px; height: 40px; z-index: 4; }
+  .crest .bar { position: absolute; left: 0; right: 0; top: 18px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #9CE39F, #1B5E20); }
+  .crest .end { position: absolute; top: 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .crest .end.n { left: 0; } .crest .end.s { right: 0; }
+  .crest .dot { position: absolute; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: #FFD000; border: 4px solid #0F1C14; transform: translateX(-50%); transition: left 1.8s cubic-bezier(.4,0,.2,1); left: var(--p, 0%); }
+  .crest .tick { position: absolute; top: 26px; font-size: 12px; font-weight: 700; color: #E8F1E9; transform: translateX(-50%); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+
+  /* 3D label extras for this lesson */
+  .t3-tag.river { border-bottom: 4px solid #1E88E5; }
+  .t3-tag.dist { background: #0F1C14; color: #fff; border-bottom: 4px solid #9CE39F; }
+  .t3-tag.dist small { color: #C9E6CB; }
+  .t3-tag.rain { background: #1565C0; color: #fff; }
+  .t3-tag.rain small { color: #D6E8FF; }
+  .t3-tag.src { background: #E3F2FD; border-bottom: 4px solid #1E88E5; }
+
+  /* ---------- 1. Title ---------- */
+  .slide.title { background: #0F1C14; justify-content: flex-start; }
+  .slide.title .stage3d { background: linear-gradient(#5E7F9A, #B7CBD9); }
+  .slide.title .t3-hint { display: none; }
+  .title-plate { position: absolute; left: 0; right: 0; bottom: 0; height: 236px; z-index: 4; padding: 26px 64px 0 86px;
+    background: linear-gradient(180deg, rgba(15,28,20,0), rgba(15,28,20,.92) 26%, rgba(15,28,20,.97)); color: #fff; }
+  .title-plate::before { content: ''; position: absolute; left: 64px; top: 40px; bottom: 40px; width: 8px; border-radius: 4px; background: #FFD000; }
+  .title-plate .kick { color: #9CE39F; }
+  .title-plate h1 { font-size: 56px; line-height: 1.05; color: #fff; margin: 14px 0 10px; max-width: none; }
+  .title-plate h1 span { color: #FFD000; }
+  .title-plate p { font-size: 21px; font-weight: 600; margin: 0; color: #D7E6D9; display: flex; gap: 22px; align-items: baseline; }
+  .title-plate p .kn { font-size: 22px; color: #fff; }
+
+  /* ---------- 2. Where in India ---------- */
+  .slide.india { background: linear-gradient(#0F1C14, #15301F); }
+  .slide.india .hud { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .india-map { position: absolute; left: 40px; top: 30px; width: 560px; height: 660px; }
+  .india-map .map-frame { position: absolute; inset: 0; }
+  .india-map svg { width: 100%; height: 100%; }
+  .india-map .map-frame svg [data-layer="base"] use { fill: #27432F !important; }
+  .india-map .map-frame svg [data-layer="states"] { stroke: #4E6E58 !important; stroke-width: 2.5 !important; }
+  .india-map .map-frame svg [data-layer="outline"] { stroke: #9CE39F !important; stroke-width: 6 !important; }
+  .india-map .map-frame svg [data-layer="karnataka"] path { fill: #FFD000 !important; stroke: #FFD000 !important; }
+  .india-over { position: absolute; inset: 0; pointer-events: none; }
+  .india-over .crestline { fill: none; stroke: #B9F6CA; stroke-width: 34; filter: drop-shadow(0 0 14px #0F1C14); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .india-over .crestline.on { animation: deck-draw 2.4s ease-out forwards; }
+  .india-over .st { font-family: var(--font); font-size: 100px; font-weight: 800; fill: #fff; paint-order: stroke; stroke: #0F1C14; stroke-width: 22; stroke-linejoin: round; opacity: 0; transition: opacity .4s; }
+  .india-over .st.on { opacity: 1; }
+  .india-over .st.ka { fill: #FFD000; }
+  .india-over .sea { font-family: var(--font); font-size: 110px; font-weight: 700; fill: #6FA8DC; letter-spacing: .1em; }
+  .slide.india .side { top: 150px; }
+
+  /* ---------- 3. Names: the staircase ---------- */
+  .slide.names { background: linear-gradient(#DCEEFA, #F6FAFD); }
+  .slide.names .hud { background: rgba(14,28,20,.9); }
+  .stair { position: absolute; left: 64px; top: 150px; width: 760px; height: 530px; }
+  .stair svg { width: 100%; height: 100%; }
+  .stair .lab { font-family: var(--font); font-weight: 800; }
+  .walker { animation: walk 7s cubic-bezier(.4,0,.2,1) infinite; }
+  @keyframes walk { 0% { transform: translate(0, 0); } 20% { transform: translate(120px, -62px); } 40% { transform: translate(240px, -124px); } 60% { transform: translate(360px, -186px); } 80% { transform: translate(480px, -248px); } 100% { transform: translate(600px, -270px); } }
+  .slide.names .side { top: 150px; width: 380px; }
+  .word { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.07); }
+  .word b { font-size: 24px; color: #FFD000; line-height: 1.1; }
+  .word b .kn { font-size: 20px; color: #fff; margin-left: 8px; }
+  .word span { font-size: 17px; color: #E8F1E9; line-height: 1.3; font-weight: 600; }
+  .word small { font-size: 14px; color: #B8CDBB; font-weight: 500; }
+  .side > .word[data-step]:not(.on) { display: none; }
+  .side > .word[data-step].on { animation: fxin .55s cubic-bezier(.2,.8,.2,1); }
+
+  /* ---------- 4. How they formed: side-on section ---------- */
+  .slide.born { background: radial-gradient(ellipse at 50% 20%, #FFFFFF, #E3EDF4); }
+  .born-svg { position: absolute; left: 40px; top: 120px; width: 840px; height: 560px; }
+  .born-svg .blk { transition: transform 1.6s cubic-bezier(.4,0,.2,1), opacity .8s; }
+  .born-svg .mad { transform: translateX(0); }
+  .born-svg .mad.on { transform: translateX(-230px); opacity: 0; }
+  .born-svg .west { transform: translateY(0); }
+  .born-svg .west.on { transform: translateY(70px); }
+  .born-svg .scarp { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+  .born-svg .scarp.on { transform: translateX(95px); }
+  .born-svg .fault { opacity: 0; transition: opacity .6s; } .born-svg .fault.on { opacity: 1; }
+  .born-svg .sea { transform: scaleX(0); transform-origin: left center; transform-box: fill-box; transition: transform 1.6s ease; }
+  .born-svg .sea.on { transform: scaleX(1); }
+  .born-svg .capt { opacity: 0; transition: opacity .6s .6s; } .born-svg .capt.on { opacity: 1; }
+  .born-svg text { font-family: var(--font); font-weight: 800; }
+  .slide.born .side { top: 130px; }
+  .slide.born .hud { background: rgba(14,28,20,.9); }
+  @keyframes bite { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+  .born-svg .bite.on { animation: bite 1.4s ease-in-out infinite; }
+
+  /* ---------- 13. Rain-maker ---------- */
+  .slide.rainmk { background: linear-gradient(#5E8DB8 0 40%, #CFE3F2); }
+  .rain-svg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+  .rain-svg text { font-family: var(--font); font-weight: 800; }
+  .rain-svg .wind { stroke-dasharray: 22 12; animation: deck-flow 1s linear infinite; opacity: 0; transition: opacity .6s; }
+  .rain-svg .wind.on { opacity: 1; }
+  .rain-svg .cld { opacity: 0; transition: opacity .8s, transform 1.6s ease; transform: translate(-120px, 60px); transform-box: fill-box; transform-origin: center; }
+  .rain-svg .cld.on { opacity: 1; transform: none; }
+  .rain-svg .drops { opacity: 0; transition: opacity .8s .6s; } .rain-svg .drops.on { opacity: 1; }
+  .rain-svg .drops line { stroke-dasharray: 18 50; animation: deck-fall .6s linear infinite; }
+  .rain-svg .dry { opacity: 0; transition: opacity .8s; } .rain-svg .dry.on { opacity: 1; }
+  .rain-svg .sunray { animation: shimmer 2s ease-in-out infinite; }
+  @keyframes shimmer { 50% { opacity: .3; } }
+  .slide.rainmk .side { top: auto; bottom: 40px; }
+
+  /* ---------- 14. Why they matter ---------- */
+  .slide.why { background: linear-gradient(135deg, #0F1C14, #1B3A2A); }
+  .slide.why .hud { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tiles { position: absolute; left: 64px; right: 64px; top: 150px; bottom: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tile { border-radius: 18px; padding: 14px 16px 16px; background: rgba(255,255,255,.07); border-top: 6px solid var(--c); display: flex; flex-direction: column; gap: 8px; color: #fff; }
+  .tile svg { width: 100%; height: 150px; display: block; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .tile b { font-size: 22px; line-height: 1.12; color: var(--c); }
+  .tile b .kn { display: block; font-size: 16px; color: #C9E6CB; margin-top: 2px; }
+  .tile p { margin: 0; font-size: 16px; line-height: 1.35; color: #E8F1E9; font-weight: 500; }
+  .tile p strong { color: #FFD000; }
+  .tile[data-step] { transform: translateY(26px); } .tile[data-step].on { transform: none; }
+  .tile text { font-family: var(--font); font-weight: 800; }
+  @keyframes pour { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -80; } }
+  .tile .riv { stroke-dasharray: 14 10; animation: pour 1.6s linear infinite; }
+  @keyframes bean { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .tile .bean { animation: bean 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .tile .bean:nth-child(2n) { animation-delay: .5s; }
+  @keyframes pulse { 50% { transform: scale(1.12); opacity: .6; } }
+  .tile .pulse { animation: pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes scale-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .tile .pct { transform-box: fill-box; transform-origin: left center; animation: scale-fill 1.6s ease-out both; }
+
+  /* ---------- recap ---------- */
+  .slide.recap2 { background: linear-gradient(135deg, #0F1C14, #1B3A2A); color: #fff; }
+  .slide.recap2 .hud { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cards5 { position: absolute; left: 64px; right: 64px; top: 150px; height: 300px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .c5 { border-radius: 18px; padding: 16px 16px 18px; background: rgba(255,255,255,.08); border-top: 6px solid var(--c); display: flex; flex-direction: column; gap: 8px; }
+  .c5 .n { font-size: 44px; font-weight: 800; color: var(--c); line-height: 1; }
+  .c5 b { font-size: 21px; line-height: 1.15; }
+  .c5 span { font-size: 16px; line-height: 1.35; color: #D3E0D5; font-weight: 500; }
+  .c5[data-step] { transform: translateY(30px); } .c5[data-step].on { transform: none; }
+
+  .slide.blank-map { padding: 36px 64px; }
+  .slide.blank-map h2 { font-size: 30px; }
+  .slide.end { padding: var(--safe-y) var(--safe-x); }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1. Title: the wall seen from the Arabian Sea, in the monsoon -->
+  <section class="slide title" data-chapter="The Western Ghats" data-id="title">
+    <div class="terrain3d stage3d" data-scene="title" data-orbit></div>
+    <div class="title-plate">
+      <div class="kick">Karnataka Geography · Lesson 04</div>
+      <h1>The Western Ghats <span>in Karnataka</span></h1>
+      <p><span>Ranges · peaks · passes · rivers · rain</span><span class="kn">ಪಶ್ಚಿಮ ಘಟ್ಟಗಳು · ಸಹ್ಯಾದ್ರಿ</span></p>
+    </div>
+  </section>
+
+  <!-- 2. Where in India -->
+  <section class="slide india" data-label="Where in India" data-steps="4">
+    <div class="hud"><div class="kick">The big picture</div><h2>One wall, six states</h2><span class="kn">ಆರು ರಾಜ್ಯಗಳ ಗೋಡೆ</span></div>
+    <div class="india-map">
+      <div class="map-frame" data-svg="../../assets/maps/india.svg" data-layers="states@0 outline@0 karnataka@3"></div>
+      <svg class="india-over" viewBox="0 0 2981 3387"></svg>
+    </div>
+    <div class="side">
+      <div class="fx" data-step="1" style="--c:#43A047"><i>1</i><span><b>≈ 1,600 km</b>from the Tapi to Kanyakumari · ≈ 1,60,000 km²</span></div>
+      <div class="fx" data-step="2" style="--c:#43A047"><i>2</i><span><b>Six states</b><small>Gujarat · Maharashtra · Goa · Karnataka · Kerala · Tamil Nadu</small></span></div>
+      <div class="fx" data-step="3" style="--c:#FFD000;--c2:#FFD000"><i>3</i><span><b>Karnataka: the middle</b>≈ 650 km, the widest and best-forested stretch</span></div>
+      <div class="fx" data-step="4" style="--c:#1E88E5;--c2:#9CE39F"><i>4</i><span><b>UNESCO World Heritage, 2012</b>39 sites · 10 in Karnataka<small>older than the Himalaya</small></span></div>
+    </div>
+  </section>
+
+  <!-- 3. Names: ghat = step -->
+  <section class="slide names" data-label="What is a ghat?" data-steps="3">
+    <div class="hud"><div class="kick">Three names, one mountain</div><h2>Ghat, Sahyadri, Malnad</h2><span class="kn">ಘಟ್ಟ · ಸಹ್ಯಾದ್ರಿ · ಮಲೆನಾಡು</span></div>
+    <div class="stair">
+      <svg viewBox="0 0 760 530">
+        <defs><linearGradient id="stairSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFDDF5"/><stop offset="1" stop-color="#EAF4FB"/></linearGradient></defs>
+        <rect width="760" height="530" fill="url(#stairSky)" rx="18"/>
+        <!-- sea -->
+        <rect x="0" y="430" width="140" height="100" fill="#2E86D6"/>
+        <path d="M0,434 q18,-8 36,0 t36,0 t36,0 t36,0" fill="none" stroke="#fff" stroke-width="3" class="anim-flow" opacity=".7"/>
+        <!-- the steps -->
+        <g fill="#5D8F3A" stroke="#2E5B1B" stroke-width="2">
+          <path d="M140,530 V420 H260 V530 Z"/><path d="M260,530 V358 H380 V530 Z"/><path d="M380,530 V296 H500 V530 Z"/><path d="M500,530 V234 H620 V530 Z"/><path d="M620,530 V172 H760 V530 Z"/>
+        </g>
+        <g fill="#7DBA5C"><rect x="140" y="420" width="120" height="12"/><rect x="260" y="358" width="120" height="12"/><rect x="380" y="296" width="120" height="12"/><rect x="500" y="234" width="120" height="12"/><rect x="620" y="172" width="140" height="12"/></g>
+        <!-- plateau on top -->
+        <rect x="620" y="150" width="140" height="22" fill="#D9A441" data-step="3" class="rise"/>
+        <!-- walker -->
+        <g class="walker"><circle cx="196" cy="398" r="9" fill="#14213D"/><rect x="190" y="406" width="12" height="18" rx="4" fill="#D32F2F"/></g>
+        <!-- labels -->
+        <text class="lab" x="70" y="470" text-anchor="middle" font-size="18" fill="#fff">Arabian Sea</text>
+        <g data-step="1"><text class="lab" x="320" y="340" text-anchor="middle" font-size="20" fill="#14213D">ghat = a step</text><text class="lab" x="320" y="362" text-anchor="middle" font-size="15" fill="#46546B" font-weight="600">ಘಟ್ಟ · steps up from the coast</text></g>
+        <g data-step="2"><text class="lab" x="560" y="200" text-anchor="middle" font-size="20" fill="#14213D">Sahyadri</text><text class="lab" x="560" y="222" text-anchor="middle" font-size="15" fill="#46546B" font-weight="600">ಸಹ್ಯಾದ್ರಿ · the benevolent mountain</text></g>
+        <g data-step="3"><text class="lab" x="690" y="136" text-anchor="middle" font-size="20" fill="#14213D">Malnad</text><text class="lab" x="690" y="158" text-anchor="middle" font-size="15" fill="#46546B" font-weight="600">ಮಲೆನಾಡು · land of hills</text></g>
+      </svg>
+    </div>
+    <div class="side">
+      <div class="word" data-step="1"><b>Ghat<span class="kn">ಘಟ್ಟ</span></b><span>a step, a landing, a pass up the hill</span><small>the mountains climb from the coast like a staircase</small></div>
+      <div class="word" data-step="2"><b>Sahyadri<span class="kn">ಸಹ್ಯಾದ್ರಿ</span></b><span>the old Sanskrit name, "benevolent mountain"</span><small>used in the Puranas and in Kannada literature</small></div>
+      <div class="word" data-step="3"><b>Malnad<span class="kn">ಮಲೆನಾಡು</span></b><span>Kannada for the hill country itself</span><small>male = hill · nadu = land</small></div>
+    </div>
+  </section>
+
+  <!-- 4. How they formed: side view -->
+  <section class="slide born" data-label="How the wall was made" data-steps="4">
+    <div class="hud"><div class="kick">Not a fold mountain</div><h2>How the wall was made</h2><span class="kn">ಗೋಡೆ ಹುಟ್ಟಿದ ಕಥೆ</span></div>
+    <svg class="born-svg" viewBox="0 0 840 560">
+      <defs><linearGradient id="bornSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE3F2"/><stop offset="1" stop-color="#F3F8FC"/></linearGradient></defs>
+      <rect width="840" height="560" rx="18" fill="url(#bornSky)"/>
+      <!-- sea fills in when the west block drops -->
+      <rect class="sea" data-on="2" x="0" y="300" width="330" height="260" fill="#2E86D6"/>
+      <!-- Madagascar: drifts away west -->
+      <g class="blk mad" data-on="1"><rect x="0" y="230" width="150" height="330" fill="#C9A36A"/><rect x="0" y="230" width="150" height="16" fill="#9C7A4A"/><text x="75" y="290" text-anchor="middle" font-size="18" fill="#5A3A28">Madagascar</text></g>
+      <!-- west block: drops to make the coast -->
+      <g class="blk west" data-on="2"><rect x="150" y="230" width="180" height="330" fill="#C9A36A"/><rect x="150" y="230" width="180" height="16" fill="#7DBA5C"/></g>
+      <!-- the scarp face + Ghats crest: retreats east -->
+      <g class="scarp" data-on="3"><polygon points="330,230 330,560 230,560 230,420" fill="#8D6E63"/><rect x="330" y="150" width="90" height="410" fill="#2E7D32"/><rect x="330" y="150" width="90" height="14" fill="#5DB861"/></g>
+      <!-- plateau -->
+      <rect x="420" y="150" width="420" height="410" fill="#D9A441"/><rect x="420" y="150" width="420" height="14" fill="#E8C070"/>
+      <text x="640" y="200" text-anchor="middle" font-size="18" fill="#6B5427">Deccan plateau · Maidan</text>
+      <!-- fault line -->
+      <line class="fault" data-on="2" x1="330" y1="200" x2="330" y2="560" stroke="#D32F2F" stroke-width="5" stroke-dasharray="12 10"/>
+      <text class="fault" data-on="2" x="340" y="540" font-size="17" fill="#D32F2F">fault</text>
+      <!-- waves and rain bite the scarp -->
+      <g class="bite" data-on="3"><path d="M250,320 l-40,-30 M250,360 l-40,-30 M250,400 l-40,-30" stroke="#1E88E5" stroke-width="5" stroke-linecap="round"/><text x="150" y="300" font-size="17" fill="#0B4F9C">rain + waves</text></g>
+      <!-- river capture, step 4 -->
+      <g class="capt" data-on="4">
+        <path d="M840,120 C700,120 640,118 560,122" fill="none" stroke="#1E88E5" stroke-width="7" stroke-linecap="round" class="anim-flow"/>
+        <path d="M560,122 C500,126 470,140 440,160" fill="none" stroke="#1E88E5" stroke-width="7" stroke-linecap="round" opacity=".35" stroke-dasharray="8 10"/>
+        <path d="M560,122 C520,110 470,80 420,60 C380,40 340,38 300,44" fill="none" stroke="#1E88E5" stroke-width="7" stroke-linecap="round" class="anim-flow"/>
+        <text x="300" y="30" font-size="17" fill="#0B4F9C">west river captures the headwater</text>
+        <text x="600" y="106" font-size="15" fill="#46546B" font-weight="600">east-flowing before</text>
+      </g>
+      <text x="100" y="500" text-anchor="middle" font-size="18" fill="#fff" class="fault" data-on="2">Arabian Sea</text>
+    </svg>
+    <div class="side">
+      <div class="fx" data-step="1" style="--c:#D32F2F"><i>1</i><span><b>Gondwana breaks</b>Madagascar drifts off, ≈ 88 million years ago</span></div>
+      <div class="fx" data-step="2" style="--c:#1E88E5"><i>2</i><span><b>The western edge sinks</b>a fault: coast down, the Ghats stand as a scarp</span></div>
+      <div class="fx" data-step="3" style="--c:#1565C0"><i>3</i><span><b>Rain and sea eat the face</b>the scarp retreats east, little by little</span></div>
+      <div class="fx" data-step="4" style="--c:#2E7D32;--c2:#9CE39F"><i>4</i><span><b>River capture</b>short, steep west rivers steal east-flowing headwaters<small>why the Sharavati rises east of the crest</small></span></div>
+    </div>
+  </section>
+
+  <!-- 5. The profile in 3D: a cut through Kudremukh -->
+  <section class="slide illustration" data-label="The profile" data-steps="3">
+    <div class="terrain3d stage3d" data-scene="profile" data-orbit></div>
+    <div class="hud"><div class="kick">Cut along 13.1° N</div><h2>The profile of the wall</h2><span class="kn">ಗೋಡೆಯ ಅಡ್ಡಕೊಯ್ತ</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#1E88E5"><i>1</i><span><b>Steep west face</b>sea level to 1,892 m (Kudremukh) in about 60 km</span></div>
+      <div class="fx" data-step="2" style="--c:#2E7D32;--c2:#9CE39F"><i>2</i><span><b>900–1,500 m crest</b>50–76 km wide · ≈ 650 km long in Karnataka</span></div>
+      <div class="fx" data-step="3" style="--c:#C98A2E;--c2:#F2C56B"><i>3</i><span><b>Gentle east slope</b>steps down into the Maidan · higher in the south than the north</span></div>
+    </div>
+  </section>
+
+  <!-- 6. The Ghat districts, north to south -->
+  <section class="slide illustration" data-label="Ghat districts" data-steps="8">
+    <div class="terrain3d stage3d" data-scene="districts" data-orbit></div>
+    <div class="hud"><div class="kick">North to south</div><h2>Eight districts on the wall</h2><span class="kn">ಘಟ್ಟದ ಎಂಟು ಜಿಲ್ಲೆಗಳು</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#43A047;--c2:#9CE39F"><i>1</i><span><b>Belagavi</b><small>Khanapur taluk only</small></span></div>
+      <div class="fx" data-step="2" style="--c:#43A047;--c2:#9CE39F"><i>2</i><span><b>Uttara Kannada</b><small>the most forested district</small></span></div>
+      <div class="fx" data-step="3" style="--c:#43A047;--c2:#9CE39F"><i>3</i><span><b>Shivamogga</b><small>Agumbe, Kodachadri</small></span></div>
+      <div class="fx" data-step="4" style="--c:#43A047;--c2:#9CE39F"><i>4</i><span><b>Udupi</b><small>the west face above the coast</small></span></div>
+      <div class="fx" data-step="5" style="--c:#43A047;--c2:#9CE39F"><i>5</i><span><b>Chikkamagaluru</b><small>the highest peaks</small></span></div>
+      <div class="fx" data-step="6" style="--c:#43A047;--c2:#9CE39F"><i>6</i><span><b>Dakshina Kannada</b><small>Charmadi, Shiradi foot</small></span></div>
+      <div class="fx" data-step="7" style="--c:#43A047;--c2:#9CE39F"><i>7</i><span><b>Hassan</b><small>Sakleshpur taluk</small></span></div>
+      <div class="fx" data-step="8" style="--c:#43A047;--c2:#9CE39F"><i>8</i><span><b>Kodagu</b><small>the whole district</small></span></div>
+    </div>
+    <div class="crest"><div class="bar"></div><span class="end n">N · GOA</span><span class="end s">KERALA · S</span><div class="dot"></div></div>
+  </section>
+
+  <!-- 7. Northern Ghats -->
+  <section class="slide illustration" data-label="The northern Ghats" data-steps="4">
+    <div class="terrain3d stage3d" data-scene="north" data-orbit></div>
+    <div class="hud"><div class="kick">Belagavi · Uttara Kannada</div><h2>The northern Ghats</h2><span class="kn">ಉತ್ತರದ ಘಟ್ಟಗಳು</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#1E88E5"><i>1</i><span><b>Bhimgad, Khanapur</b>lower, flatter, wettest: Amagaon · Mahadayi rises here</span></div>
+      <div class="fx" data-step="2" style="--c:#2E7D32;--c2:#9CE39F"><i>2</i><span><b>Dandeli and the Kali</b>Kali Tiger Reserve · Anshi ghat to Karwar</span></div>
+      <div class="fx" data-step="3" style="--c:#8D6E63;--c2:#F2C56B"><i>3</i><span><b>Yana</b>black limestone rock towers near Kumta</span></div>
+      <div class="fx" data-step="4" style="--c:#1565C0"><i>4</i><span><b>Jog Falls</b>the Sharavati drops off the Ghats, 253 m</span></div>
+    </div>
+    <div class="crest"><div class="bar"></div><span class="end n">N · GOA</span><span class="end s">KERALA · S</span><div class="dot"></div></div>
+  </section>
+
+  <!-- 8. Central Ghats -->
+  <section class="slide illustration" data-label="The central Ghats" data-steps="4">
+    <div class="terrain3d stage3d" data-scene="central" data-orbit></div>
+    <div class="hud"><div class="kick">Shivamogga · Udupi · Chikkamagaluru</div><h2>The central Ghats</h2><span class="kn">ಮಧ್ಯದ ಘಟ್ಟಗಳು</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#8D6E63;--c2:#F2C56B"><i>1</i><span><b>Kodachadri</b>1,343 m · highest in Shivamogga · Mookambika</span></div>
+      <div class="fx" data-step="2" style="--c:#1565C0"><i>2</i><span><b>Agumbe</b>"Cherrapunji of the South" · king cobra country</span></div>
+      <div class="fx" data-step="3" style="--c:#2E7D32;--c2:#9CE39F"><i>3</i><span><b>Kudremukh range</b>"horse face" · national park · iron ore once mined</span></div>
+      <div class="fx" data-step="4" style="--c:#C98A2E;--c2:#F2C56B"><i>4</i><span><b>Baba Budan range</b>Chandradrona: a horseshoe of peaks · Kemmangundi</span></div>
+    </div>
+    <div class="crest"><div class="bar"></div><span class="end n">N · GOA</span><span class="end s">KERALA · S</span><div class="dot"></div></div>
+  </section>
+
+  <!-- 9. The roof of Karnataka -->
+  <section class="slide illustration" data-label="The roof of Karnataka" data-steps="4">
+    <div class="terrain3d stage3d" data-scene="roof" data-orbit></div>
+    <div class="hud"><div class="kick">All three in Chikkamagaluru</div><h2>The roof of Karnataka</h2><span class="kn">ಕರ್ನಾಟಕದ ಛಾವಣಿ</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#D32F2F;--c2:#FFD000"><i>1</i><span><b>Mullayanagiri · 1,930 m</b>the highest point of Karnataka</span></div>
+      <div class="fx" data-step="2" style="--c:#E65100;--c2:#F2C56B"><i>2</i><span><b>Baba Budangiri · 1,895 m</b>Dattatreya Peetha · where coffee began in India</span></div>
+      <div class="fx" data-step="3" style="--c:#8D6E63;--c2:#F2C56B"><i>3</i><span><b>Kudremukh · 1,892 m</b>third · the "horse face" peak</span></div>
+      <div class="fx" data-step="4" style="--c:#43A047;--c2:#9CE39F"><i>!</i><span><b>Remember the order</b>Mullayanagiri › Baba Budangiri › Kudremukh<small>books differ by a few metres; the order does not change</small></span></div>
+    </div>
+  </section>
+
+  <!-- 10. Southern Ghats -->
+  <section class="slide illustration" data-label="The southern Ghats" data-steps="5">
+    <div class="terrain3d stage3d" data-scene="south" data-orbit></div>
+    <div class="hud"><div class="kick">Dakshina Kannada · Hassan · Kodagu</div><h2>The southern Ghats</h2><span class="kn">ದಕ್ಷಿಣದ ಘಟ್ಟಗಳು</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#6D4C41;--c2:#F2C56B"><i>1</i><span><b>Sakleshpur, Hassan</b>coffee estates · Bisle ghat down to Kukke</span></div>
+      <div class="fx" data-step="2" style="--c:#8D6E63;--c2:#F2C56B"><i>2</i><span><b>Pushpagiri · 1,712 m</b>Kumara Parvatha, above Kukke Subrahmanya</span></div>
+      <div class="fx" data-step="3" style="--c:#8D6E63;--c2:#F2C56B"><i>3</i><span><b>Tadiandamol · 1,748 m</b>highest in Kodagu · Madikeri, "Scotland of Karnataka"</span></div>
+      <div class="fx" data-step="4" style="--c:#1E88E5"><i>4</i><span><b>Talakaveri</b>the Kaveri rises on Brahmagiri hill, near Bhagamandala</span></div>
+      <div class="fx" data-step="5" style="--c:#43A047;--c2:#9CE39F"><i>5</i><span><b>Brahmagiri range</b>Kodagu's southern wall · the Ghats pass into Kerala</span></div>
+    </div>
+    <div class="crest"><div class="bar"></div><span class="end n">N · GOA</span><span class="end s">KERALA · S</span><div class="dot"></div></div>
+  </section>
+
+  <!-- 11. Passes -->
+  <section class="slide illustration" data-label="Ghat passes" data-steps="8">
+    <div class="terrain3d stage3d" data-scene="passes" data-orbit></div>
+    <div class="hud"><div class="kick" style="color:#D8B4FE">Roads over the wall · north to south</div><h2>Ghat passes</h2><span class="kn">ಘಟ್ಟ ಮಾರ್ಗಗಳು</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#7B1FA2;--c2:#D8B4FE"><i>1</i><span><b>Anmod · Chorla</b><small>Belagavi – Goa</small></span></div>
+      <div class="fx" data-step="2" style="--c:#7B1FA2;--c2:#D8B4FE"><i>2</i><span><b>Anshi</b><small>Dandeli – Karwar</small></span></div>
+      <div class="fx" data-step="3" style="--c:#7B1FA2;--c2:#D8B4FE"><i>3</i><span><b>Arebail · Devimane</b><small>Yellapura – Ankola · Sirsi – Kumta</small></span></div>
+      <div class="fx" data-step="4" style="--c:#7B1FA2;--c2:#D8B4FE"><i>4</i><span><b>Kollur · Hulikal · Agumbe</b><small>Shivamogga – Udupi coast</small></span></div>
+      <div class="fx" data-step="5" style="--c:#7B1FA2;--c2:#D8B4FE"><i>5</i><span><b>Charmadi · NH-73</b><small>Mudigere – Belthangady</small></span></div>
+      <div class="fx" data-step="6" style="--c:#7B1FA2;--c2:#D8B4FE"><i>6</i><span><b>Shiradi · NH-75</b><small>Sakleshpur – Gundya · Bengaluru–Mangaluru road</small></span></div>
+      <div class="fx" data-step="7" style="--c:#7B1FA2;--c2:#D8B4FE"><i>7</i><span><b>Bisle</b><small>Sakleshpur – Kukke Subrahmanya</small></span></div>
+      <div class="fx" data-step="8" style="--c:#7B1FA2;--c2:#D8B4FE"><i>8</i><span><b>Sampaje · NH-275</b><small>Madikeri – Sullia</small></span></div>
+    </div>
+    <div class="crest"><div class="bar"></div><span class="end n">N · GOA</span><span class="end s">KERALA · S</span><div class="dot"></div></div>
+  </section>
+
+  <!-- 12. Rivers born on the crest -->
+  <section class="slide illustration" data-label="Rivers born on the crest" data-steps="7">
+    <div class="terrain3d stage3d" data-scene="rivers" data-orbit></div>
+    <div class="hud"><div class="kick" style="color:#90CAF9">The water tower · north to south</div><h2>Rivers born on the crest</h2><span class="kn">ಘಟ್ಟದಲ್ಲಿ ಹುಟ್ಟುವ ನದಿಗಳು</span></div>
+    <div class="side low">
+      <div class="fx" data-step="1" style="--c:#1E88E5;--c2:#90CAF9"><i>1</i><span><b>Mahadayi</b><small>Bhimgad, Khanapur · west to Goa (the Mandovi)</small></span></div>
+      <div class="fx" data-step="2" style="--c:#1E88E5;--c2:#90CAF9"><i>2</i><span><b>Kali</b><small>Joida, Uttara Kannada · west to Karwar</small></span></div>
+      <div class="fx" data-step="3" style="--c:#1E88E5;--c2:#90CAF9"><i>3</i><span><b>Sharavati</b><small>Ambuthirtha, Thirthahalli · west, over Jog Falls</small></span></div>
+      <div class="fx" data-step="4" style="--c:#F9A825;--c2:#FFD000"><i>4</i><span><b>Tunga and Bhadra</b><small>Gangamoola, Kudremukh · east, to the Krishna</small></span></div>
+      <div class="fx" data-step="5" style="--c:#1E88E5;--c2:#90CAF9"><i>5</i><span><b>Netravati</b><small>below Kudremukh · west to Mangaluru</small></span></div>
+      <div class="fx" data-step="6" style="--c:#F9A825;--c2:#FFD000"><i>6</i><span><b>Kaveri</b><small>Talakaveri, Brahmagiri · east, to Tamil Nadu</small></span></div>
+      <div class="fx" data-step="7" style="--c:#43A047;--c2:#9CE39F"><i>!</i><span><b>The crest is the divide</b>west: short, steep, swift · east: long, gentle, dammed</span></div>
+    </div>
+  </section>
+
+  <!-- 13. Rain-maker -->
+  <section class="slide rainmk" data-label="The rain-maker" data-steps="4">
+    <svg class="rain-svg" viewBox="0 0 1280 720">
+      <!-- sun on the dry side -->
+      <g class="dry" data-on="3"><circle cx="1130" cy="120" r="46" fill="#FFB300"/><g class="sunray" stroke="#FFB300" stroke-width="6" stroke-linecap="round"><line x1="1130" y1="40" x2="1130" y2="60"/><line x1="1130" y1="180" x2="1130" y2="200"/><line x1="1050" y1="120" x2="1070" y2="120"/><line x1="1190" y1="120" x2="1210" y2="120"/><line x1="1073" y1="63" x2="1087" y2="77"/><line x1="1173" y1="163" x2="1187" y2="177"/><line x1="1187" y1="63" x2="1173" y2="77"/><line x1="1087" y1="163" x2="1073" y2="177"/></g></g>
+      <!-- land: sea, coast, the wall, the plateau -->
+      <rect x="0" y="560" width="1280" height="160" fill="#D9A441"/>
+      <path d="M0,560 H260 C330,540 380,500 430,420 C470,355 500,300 560,290 C620,280 660,330 720,400 C760,445 800,470 860,480 C960,496 1100,500 1280,505 V720 H0 Z" fill="#2E7D32"/>
+      <path d="M720,400 C760,445 800,470 860,480 C960,496 1100,500 1280,505 V720 H720 Z" fill="#C98A2E"/>
+      <rect x="0" y="560" width="300" height="160" fill="#2E86D6"/>
+      <path d="M0,566 q18,-8 36,0 t36,0 t36,0 t36,0 t36,0 t36,0 t36,0 t36,0" fill="none" stroke="#fff" stroke-width="3" class="anim-flow" opacity=".7"/>
+      <!-- wind -->
+      <g class="wind" data-on="1" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+        <path d="M40,470 C160,470 260,470 380,430"/><path d="M40,420 C160,420 280,410 400,360"/><path d="M60,370 C180,370 300,350 430,300"/>
+      </g>
+      <text class="dry" data-on="1" x="40" y="528" font-size="20" fill="#fff" style="opacity:1">south-west monsoon winds</text>
+      <!-- clouds climb the face -->
+      <g class="cld" data-on="2"><ellipse cx="470" cy="250" rx="90" ry="38" fill="#fff"/><ellipse cx="420" cy="265" rx="60" ry="30" fill="#fff"/><ellipse cx="530" cy="262" rx="60" ry="30" fill="#fff"/></g>
+      <g class="cld" data-on="2" style="transition-delay:.3s"><ellipse cx="300" cy="330" rx="70" ry="30" fill="#F2F7FB"/><ellipse cx="350" cy="340" rx="50" ry="26" fill="#F2F7FB"/></g>
+      <g class="drops" data-on="2" stroke="#3D8BFF" stroke-width="4" stroke-linecap="round">
+        <line x1="400" y1="290" x2="392" y2="420"/><line x1="440" y1="290" x2="432" y2="400"/><line x1="480" y1="292" x2="472" y2="360"/><line x1="520" y1="294" x2="512" y2="330"/>
+        <line x1="260" y1="360" x2="252" y2="540"/><line x1="300" y1="366" x2="292" y2="520"/><line x1="340" y1="368" x2="332" y2="480"/><line x1="370" y1="360" x2="362" y2="450"/>
+      </g>
+      <!-- dry side heat -->
+      <g class="dry" data-on="3"><g class="anim-rise" stroke="#E6A23C" stroke-width="3" fill="none"><path d="M900,470 q10,-10 20,0 t20,0"/><path d="M1000,478 q10,-10 20,0 t20,0"/><path d="M1100,484 q10,-10 20,0 t20,0"/></g></g>
+      <!-- labels -->
+      <text x="150" y="630" text-anchor="middle" font-size="22" fill="#fff">Arabian Sea</text>
+      <text x="400" y="640" text-anchor="middle" font-size="19" fill="#fff" opacity=".9">Karavali</text>
+      <text x="590" y="345" text-anchor="middle" font-size="22" fill="#fff" class="dry" data-on="2" style="opacity:1">the wall · crest ≈ 1,000–1,900 m</text>
+      <text x="1000" y="620" text-anchor="middle" font-size="22" fill="#5A3A1A">Maidan · rain shadow</text>
+    </svg>
+    <div class="hud"><div class="kick" style="color:#90CAF9">Orographic rain</div><h2>The rain-maker</h2><span class="kn">ಮಳೆ ತರುವ ಗೋಡೆ</span></div>
+    <div class="side wide">
+      <div class="fx" data-step="1" style="--c:#5F7290;--c2:#fff"><i>1</i><span><b>Wet winds from the sea</b>June to September, from the south-west</span></div>
+      <div class="fx" data-step="2" style="--c:#1565C0;--c2:#90CAF9"><i>2</i><span><b>Forced up the wall, they pour</b>Agumbe ≈ 828 cm a year · Amagaon (Khanapur) often over 900 cm<small>over 500 cm along the whole west face</small></span></div>
+      <div class="fx" data-step="3" style="--c:#C98A2E;--c2:#F2C56B"><i>3</i><span><b>Dry air comes down the east</b>rain shadow: Challakere ≈ 46 cm · the Maidan's droughts</span></div>
+      <div class="fx" data-step="4" style="--c:#D32F2F;--c2:#FFD000"><i>!</i><span><b>Exam point</b>wettest and driest places of Karnataka are only ≈ 200 km apart</span></div>
+    </div>
+  </section>
+
+  <!-- 14. Why they matter -->
+  <section class="slide why" data-label="Why the Ghats matter" data-steps="4">
+    <div class="hud"><div class="kick">Four reasons</div><h2>Why the Ghats matter</h2><span class="kn">ಘಟ್ಟಗಳು ಏಕೆ ಮುಖ್ಯ?</span></div>
+    <div class="tiles">
+      <div class="tile" data-step="1" style="--c:#9CE39F">
+        <svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#1B3A2A"/>
+          <g class="pulse"><circle cx="150" cy="78" r="54" fill="none" stroke="#9CE39F" stroke-width="3" opacity=".5"/></g>
+          <circle cx="150" cy="78" r="34" fill="#2E7D32"/><path d="M150,54 C165,62 168,82 150,100 C132,82 135,62 150,54 Z" fill="#9CE39F"/><line x1="150" y1="62" x2="150" y2="98" stroke="#1B5E20" stroke-width="2"/>
+          <text x="150" y="138" text-anchor="middle" font-size="14" fill="#C9E6CB">1 of 36 global hotspots</text>
+        </svg>
+        <b>Life<span class="kn">ಜೀವವೈವಿಧ್ಯ</span></b>
+        <p>Biodiversity hotspot. UNESCO heritage 2012: <strong>10 of 39 sites</strong> are in Karnataka (Kudremukh and Talakaveri clusters).</p>
+      </div>
+      <div class="tile" data-step="2" style="--c:#90CAF9">
+        <svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#1B3A2A"/>
+          <polygon points="60,130 150,30 240,130" fill="#2E7D32"/>
+          <path class="riv" d="M150,40 C120,70 110,90 60,120" fill="none" stroke="#1E88E5" stroke-width="5" stroke-linecap="round"/>
+          <path class="riv" d="M150,40 C180,80 200,100 250,118" fill="none" stroke="#1E88E5" stroke-width="5" stroke-linecap="round"/>
+          <text x="40" y="60" font-size="14" fill="#90CAF9">west</text><text x="232" y="60" font-size="14" fill="#90CAF9">east</text>
+          <text x="150" y="146" text-anchor="middle" font-size="13" fill="#C9E6CB">every big river of the state</text>
+        </svg>
+        <b>Water<span class="kn">ನೀರು</span></b>
+        <p>Kaveri, Tunga, Bhadra, Hemavathi, Sharavati, Kali, Netravati, Mahadayi: the state's <strong>water tower</strong>, and its hydel power.</p>
+      </div>
+      <div class="tile" data-step="3" style="--c:#F2C56B">
+        <svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#1B3A2A"/>
+          <g fill="#6D4C41"><ellipse class="bean" cx="90" cy="70" rx="22" ry="32"/><ellipse class="bean" cx="150" cy="78" rx="22" ry="32"/><ellipse class="bean" cx="210" cy="70" rx="22" ry="32"/></g>
+          <g stroke="#3E2723" stroke-width="4" fill="none"><path d="M90,42 q8,28 0,56"/><path d="M150,50 q8,28 0,56"/><path d="M210,42 q8,28 0,56"/></g>
+          <text x="150" y="138" text-anchor="middle" font-size="14" fill="#C9E6CB">Kodagu · Chikkamagaluru · Hassan</text>
+        </svg>
+        <b>Coffee and spice<span class="kn">ಕಾಫಿ · ಸಾಂಬಾರು</span></b>
+        <p>Karnataka grows about <strong>70% of India's coffee</strong>, with pepper, cardamom and areca, all on the Ghat slopes.</p>
+      </div>
+      <div class="tile" data-step="4" style="--c:#FFD000">
+        <svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#1B3A2A"/>
+          <text x="20" y="40" font-size="14" fill="#C9E6CB">Gadgil 2011</text><rect x="130" y="26" width="150" height="18" rx="9" fill="#2E4A3A"/><rect class="pct" x="130" y="26" width="96" height="18" rx="9" fill="#9CE39F"/><text x="233" y="41" font-size="13" fill="#fff">64%</text>
+          <text x="20" y="84" font-size="14" fill="#C9E6CB">Kasturirangan 2013</text><rect x="130" y="70" width="150" height="18" rx="9" fill="#2E4A3A"/><rect class="pct" x="130" y="70" width="56" height="18" rx="9" fill="#FFD000"/><text x="193" y="85" font-size="13" fill="#fff">37%</text>
+          <text x="20" y="128" font-size="14" fill="#C9E6CB">Draft ESA</text><text x="130" y="128" font-size="15" fill="#FFD000" font-weight="800">Karnataka 20,668 km²</text>
+        </svg>
+        <b>Protection debate<span class="kn">ಸಂರಕ್ಷಣೆ</span></b>
+        <p>Eco-Sensitive Area drafts since 2014; the latest re-issued in 2026. <strong>Karnataka objects</strong>: farms and towns inside the zone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Blank map -->
+  <section class="slide blank-map" data-label="Blank map">
+    <h2>Mark: crest · peaks · passes · river sources</h2>
+    <div class="map-frame" data-svg="../../assets/maps/karnataka.svg" data-layers="districts@0 outline@0 coastline@0"></div>
+  </section>
+
+  <!-- 16. Whiteboard -->
+  <section class="slide whiteboard grid" data-label="Whiteboard"></section>
+
+  <!-- 17. Recap -->
+  <section class="slide recap2 dark" data-label="Recap">
+    <div class="hud"><div class="kick">Five things to remember</div><h2>Recap</h2><span class="kn">ಪುನರಾವಲೋಕನ</span></div>
+    <div class="cards5">
+      <div class="c5" data-step="1" style="--c:#9CE39F"><div class="n">1</div><b>The wall</b><span>a faulted scarp, not a fold · ≈ 650 km in Karnataka · 50–76 km wide · 8 districts</span></div>
+      <div class="c5" data-step="2" style="--c:#FFD000"><div class="n">2</div><b>Peaks</b><span>Mullayanagiri 1,930 › Baba Budangiri 1,895 › Kudremukh 1,892 · Tadiandamol 1,748 · Pushpagiri 1,712</span></div>
+      <div class="c5" data-step="3" style="--c:#D8B4FE"><div class="n">3</div><b>Passes</b><span>Anmod · Anshi · Arebail · Agumbe · Charmadi · Shiradi (NH-75) · Bisle · Sampaje (NH-275)</span></div>
+      <div class="c5" data-step="4" style="--c:#90CAF9"><div class="n">4</div><b>Rivers</b><span>Mahadayi, Kali, Sharavati, Netravati west · Tunga–Bhadra, Kaveri east</span></div>
+      <div class="c5" data-step="5" style="--c:#F2C56B"><div class="n">5</div><b>Rain</b><span>Agumbe ≈ 828 cm · Challakere ≈ 46 cm · UNESCO 2012, 10 of 39 sites</span></div>
+    </div>
+  </section>
+
+  <!-- 18. End card -->
+  <section class="slide end" data-chapter="Next lesson">
+    <div class="left">
+      <div class="channel">Namma Exams <span class="kn">ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್</span></div>
+      <div class="handle">@namma-exams</div>
+      <div class="next"><small>Next lesson</small><b>05 · The plateau: north and south Maidan</b></div>
+    </div>
+    <div class="thanks"><i>🙏</i>Thank you<br>for watching<span class="kn">ವೀಕ್ಷಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು</span></div>
+  </section>
+
+</main>
+<script src="../../engine/perfect-freehand.js"></script>
+<script src="../../engine/deck.js"></script>
+<script src="../../assets/maps/karnataka-features.js"></script>
+<script src="../../engine/terrain3d.js"></script>
+<script>
+/* ===================== 3D scenes ===================== */
+const T = Terrain3D;
+
+T.add('title', { cam: { at: [75.0, 13.9], dist: 520, yaw: -96, pitch: 22, exag: 11 }, drape: 'cover+outline', rain: true, spin: 2 });
+
+T.add('profile', {
+  cam: { at: [75.6, 13.6], dist: 760, yaw: -20, pitch: 46, exag: 10 }, drape: 'cover+outline',
+  steps: {
+    1: { cut: 13.13, cam: { at: [75.1, 13.13], dist: 240, yaw: -8, pitch: 9, exag: 12, dur: 2.6 } },
+    2: { cam: { at: [75.45, 13.13], dist: 300, yaw: -14, pitch: 12 } },
+    3: { cam: { at: [75.9, 13.13], dist: 380, yaw: 6, pitch: 14 } },
+  },
+  labels: [
+    { at: [74.55, 13.14], text: 'Arabian Sea', kind: 'sea', step: 1 },
+    { at: [74.85, 13.14], text: 'Karavali', kind: 'region karavali', step: 1, stem: 40 },
+    { ref: 'peak:kudremukh', kind: 'top', step: 1, stem: 30 },
+    { at: [75.75, 13.14], text: 'Malnad', sub: 'the crest', kind: 'region malnad', step: 2, stem: 30 },
+    { at: [76.5, 13.14], text: 'Maidan', sub: 'plateau', kind: 'region maidan', step: 3, stem: 30 },
+  ],
+});
+
+/* district walk: the camera slides south one district at a time */
+T.add('districts', {
+  cam: { at: [75.0, 14.6], dist: 760, yaw: -70, pitch: 34, exag: 9 }, drape: 'only:malnad+districts+outline',
+  steps: {
+    1: { cam: { at: [74.45, 15.55], dist: 300, yaw: -70, pitch: 30 } },
+    2: { cam: { at: [74.62, 14.85], dist: 330, yaw: -70, pitch: 30 } },
+    3: { cam: { at: [75.05, 13.95], dist: 330, yaw: -70, pitch: 30 } },
+    4: { cam: { at: [74.9, 13.5], dist: 300, yaw: -80, pitch: 28 } },
+    5: { cam: { at: [75.5, 13.35], dist: 320, yaw: -60, pitch: 30 } },
+    6: { cam: { at: [75.3, 12.85], dist: 300, yaw: -80, pitch: 28 } },
+    7: { cam: { at: [75.75, 12.85], dist: 280, yaw: -50, pitch: 30 } },
+    8: { cam: { at: [75.75, 12.35], dist: 300, yaw: -60, pitch: 30 } },
+  },
+  labels: [
+    { at: [74.45, 15.6], text: 'Belagavi', sub: 'Khanapur', kind: 'dist', step: 1 },
+    { at: [74.65, 14.85], text: 'Uttara Kannada', kind: 'dist', step: 2 },
+    { at: [75.1, 13.98], text: 'Shivamogga', kind: 'dist', step: 3 },
+    { at: [74.85, 13.52], text: 'Udupi', kind: 'dist', step: 4 },
+    { at: [75.6, 13.38], text: 'Chikkamagaluru', kind: 'dist', step: 5 },
+    { at: [75.25, 12.85], text: 'Dakshina Kannada', kind: 'dist', step: 6 },
+    { at: [75.82, 12.88], text: 'Hassan', sub: 'Sakleshpur', kind: 'dist', step: 7 },
+    { at: [75.75, 12.32], text: 'Kodagu', kind: 'dist', step: 8 },
+  ],
+});
+
+T.add('north', {
+  cam: { at: [74.5, 15.1], dist: 420, yaw: -85, pitch: 28, exag: 10 }, drape: 'cover+outline',
+  steps: {
+    1: { flows: ['mahadayi'], cam: { at: 'place:bhimgad', dist: 170, yaw: -70, pitch: 26 } },
+    2: { flows: ['mahadayi', 'kali'], cam: { at: 'place:dandeli', dist: 220, yaw: -80, pitch: 28 } },
+    3: { cam: { at: 'place:yana', dist: 150, yaw: -95, pitch: 24 } },
+    4: { flows: ['mahadayi', 'kali', 'sharavathi'], cam: { at: 'place:jog', dist: 170, yaw: -100, pitch: 26 } },
+  },
+  labels: [
+    { ref: 'place:bhimgad', text: 'Bhimgad', sub: 'Mahadayi rises', kind: 'src', step: 1 },
+    { ref: 'place:amagaon', text: 'Amagaon', sub: 'often over 900 cm', kind: 'rain', step: 1 },
+    { ref: 'place:dandeli', text: 'Dandeli', sub: 'Kali Tiger Reserve', kind: 'plain', step: 2 },
+    { ref: 'coast:karwar', sub: 'Kali meets the sea', step: 2 },
+    { ref: 'place:yana', text: 'Yana', sub: 'rock towers', kind: 'hill', step: 3 },
+    { ref: 'place:jog', text: 'Jog Falls', sub: 'Sharavati · 253 m', kind: 'coast', step: 4 },
+  ],
+});
+
+T.add('central', {
+  cam: { at: [75.2, 13.6], dist: 380, yaw: -85, pitch: 28, exag: 9 }, drape: 'cover+outline',
+  steps: {
+    1: { cam: { at: 'peak:kodachadri', dist: 150, yaw: -75, pitch: 26 } },
+    2: { rain: true, cam: { at: 'place:agumbe', dist: 160, yaw: -90, pitch: 24 } },
+    3: { rain: false, cam: { at: 'peak:kudremukh', dist: 170, yaw: -80, pitch: 26 } },
+    4: { cam: { at: [75.73, 13.45], dist: 190, yaw: -30, pitch: 30 } },
+  },
+  labels: [
+    { ref: 'peak:kodachadri', step: 1 },
+    { ref: 'place:agumbe', text: 'Agumbe', sub: '≈ 828 cm a year', kind: 'rain', step: 2 },
+    { ref: 'peak:kudremukh', step: 3 },
+    { ref: 'peak:bababudangiri', step: 4 }, { ref: 'peak:mullayanagiri', kind: 'top', step: 4 },
+    { ref: 'place:kemmangundi', text: 'Kemmangundi', sub: 'hill station', kind: 'plain', step: 4 },
+  ],
+});
+
+T.add('roof', {
+  cam: { at: [75.55, 13.3], dist: 260, yaw: -50, pitch: 30, exag: 7 }, drape: 'cover+outline',
+  steps: {
+    1: { cam: { at: 'peak:mullayanagiri', dist: 110, yaw: -25, pitch: 22, exag: 8 } },
+    2: { cam: { at: 'peak:bababudangiri', dist: 120, yaw: -10, pitch: 24 } },
+    3: { cam: { at: 'peak:kudremukh', dist: 130, yaw: -80, pitch: 24 } },
+    4: { cam: { at: [75.5, 13.28], dist: 240, yaw: -60, pitch: 32 }, spin: 4 },
+  },
+  labels: [
+    { ref: 'peak:mullayanagiri', kind: 'top', step: 1 }, { ref: 'peak:bababudangiri', step: 2 }, { ref: 'peak:kudremukh', step: 3 },
+  ],
+});
+
+T.add('south', {
+  cam: { at: [75.65, 12.7], dist: 380, yaw: -70, pitch: 28, exag: 9 }, drape: 'cover+outline',
+  steps: {
+    1: { cam: { at: 'place:sakleshpur', dist: 180, yaw: -60, pitch: 28 } },
+    2: { cam: { at: 'peak:pushpagiri', dist: 150, yaw: -75, pitch: 24 } },
+    3: { cam: { at: 'peak:tadiandamol', dist: 160, yaw: -60, pitch: 26 } },
+    4: { flows: ['cauvery'], cam: { at: 'place:talakaveri', dist: 150, yaw: -40, pitch: 28 } },
+    5: { cam: { at: 'place:brahmagiri', dist: 220, yaw: -20, pitch: 30 } },
+  },
+  labels: [
+    { ref: 'place:sakleshpur', text: 'Sakleshpur', sub: 'coffee · Bisle ghat', kind: 'plain', step: 1 },
+    { ref: 'place:kukke', text: 'Kukke Subrahmanya', kind: 'coast', step: 2 }, { ref: 'peak:pushpagiri', step: 2 },
+    { ref: 'peak:tadiandamol', step: 3 }, { ref: 'place:madikeri', text: 'Madikeri', sub: 'Kodagu HQ', kind: 'plain', step: 3 },
+    { ref: 'place:talakaveri', text: 'Talakaveri', sub: 'Kaveri rises', kind: 'src', step: 4 },
+    { ref: 'place:brahmagiri', text: 'Brahmagiri range', sub: 'into Kerala', kind: 'hill', step: 5 },
+  ],
+});
+
+T.add('passes', {
+  cam: { at: [74.9, 14.3], dist: 640, yaw: 85, pitch: 32, exag: 8 }, drape: 'cover+outline',
+  roads: [
+    { id: 'anmod', step: 1 }, { id: 'chorla', step: 1, phase: .4 }, { id: 'anshi', step: 2 }, { id: 'arebail', step: 3 }, { id: 'devimane', step: 3, phase: .5 },
+    { id: 'kollur', step: 4 }, { id: 'hulikal', step: 4, phase: .3 }, { id: 'agumbe', step: 4, phase: .6 },
+    { id: 'charmadi', step: 5 }, { id: 'shiradi', step: 6 }, { id: 'bisle', step: 7 }, { id: 'sampaje', step: 8 },
+  ],
+  steps: {
+    1: { cam: { at: 'pass:anmod', dist: 240, yaw: 80, pitch: 28 } },
+    2: { cam: { at: 'pass:anshi', dist: 240, yaw: 82, pitch: 28 } },
+    3: { cam: { at: 'pass:arebail', dist: 240, yaw: 84, pitch: 28 } },
+    4: { cam: { at: 'pass:agumbe', dist: 260, yaw: 86, pitch: 28 } },
+    5: { cam: { at: 'pass:charmadi', dist: 220, yaw: 88, pitch: 28 } },
+    6: { cam: { at: 'pass:shiradi', dist: 220, yaw: 90, pitch: 28 } },
+    7: { cam: { at: 'pass:bisle', dist: 200, yaw: 90, pitch: 28 } },
+    8: { cam: { at: [75.3, 13.4], dist: 620, yaw: 85, pitch: 36 } },
+  },
+  labels: [
+    { ref: 'pass:anmod', step: 1 }, { ref: 'pass:chorla', step: 1 }, { ref: 'pass:anshi', step: 2 }, { ref: 'pass:arebail', step: 3 }, { ref: 'pass:devimane', step: 3 },
+    { ref: 'pass:kollur', step: 4 }, { ref: 'pass:hulikal', step: 4 }, { ref: 'pass:agumbe', step: 4 },
+    { ref: 'pass:charmadi', step: 5 }, { ref: 'pass:shiradi', step: 6 }, { ref: 'pass:bisle', step: 7 }, { ref: 'pass:sampaje', step: 8 },
+  ],
+});
+
+T.add('rivers', {
+  cam: { at: [75.1, 14.2], dist: 620, yaw: -60, pitch: 36, exag: 9 }, drape: 'cover+rivers+outline',
+  steps: {
+    1: { flows: ['mahadayi'], cam: { at: 'place:bhimgad', dist: 220, yaw: -60, pitch: 32 } },
+    2: { flows: ['mahadayi', 'kali'], cam: { at: [74.4, 15.1], dist: 240, yaw: -70, pitch: 32 } },
+    3: { flows: ['mahadayi', 'kali', 'sharavathi'], cam: { at: 'place:ambuthirtha', dist: 240, yaw: -60, pitch: 32 } },
+    4: { flows: ['mahadayi', 'kali', 'sharavathi', 'tunga', 'bhadra'], cam: { at: 'place:gangamoola', dist: 260, yaw: -30, pitch: 36 } },
+    5: { flows: ['mahadayi', 'kali', 'sharavathi', 'tunga', 'bhadra', 'netravati'], cam: { at: [75.2, 12.95], dist: 220, yaw: -80, pitch: 30 } },
+    6: { flows: ['mahadayi', 'kali', 'sharavathi', 'tunga', 'bhadra', 'netravati', 'cauvery'], cam: { at: 'place:talakaveri', dist: 300, yaw: -20, pitch: 36 } },
+    7: { cam: { at: [75.5, 13.6], dist: 700, yaw: -40, pitch: 44 } },
+  },
+  labels: [
+    { ref: 'place:bhimgad', text: 'Mahadayi', sub: 'Bhimgad', kind: 'src', step: 1 },
+    { at: [74.5, 15.2], text: 'Kali', sub: 'Joida', kind: 'src', step: 2 },
+    { ref: 'place:ambuthirtha', text: 'Sharavati', sub: 'Ambuthirtha', kind: 'src', step: 3 },
+    { ref: 'place:gangamoola', text: 'Tunga · Bhadra', sub: 'Gangamoola', kind: 'src', step: 4 },
+    { at: [75.4, 13.02], text: 'Netravati', kind: 'src', step: 5 },
+    { ref: 'place:talakaveri', text: 'Kaveri', sub: 'Talakaveri', kind: 'src', step: 6 },
+  ],
+});
+
+/* ===================== crest tracker: the dot moves south with the camera ===================== */
+(() => {
+  const lat = { N: 15.75, S: 11.95 };
+  const pos = la => Math.round((lat.N - la) / (lat.N - lat.S) * 100) + '%';
+  const track = {   // slide label → latitude at each step
+    'Ghat districts': [14.6, 15.55, 14.85, 13.95, 13.5, 13.35, 12.85, 12.85, 12.35],
+    'The northern Ghats': [15.1, 15.52, 15.25, 14.57, 14.23],
+    'The central Ghats': [13.6, 13.86, 13.50, 13.13, 13.45],
+    'The southern Ghats': [12.7, 12.94, 12.65, 12.23, 12.385, 11.95],
+    'Ghat passes': [14.3, 15.43, 14.99, 14.74, 13.5, 13.07, 12.78, 12.72, 12.47],
+  };
+  document.querySelectorAll('.slide').forEach(s => {
+    const dot = s.querySelector('.crest .dot'), seq = track[s.dataset.label];
+    if (!dot || !seq) return;
+    const set = n => { dot.style.setProperty('--p', pos(seq[Math.min(n, seq.length - 1)])); };
+    s.addEventListener('deck:enter', e => set(e.detail.step || 0));
+    s.addEventListener('deck:step', e => set(e.detail.step));
+  });
+})();
+
+/* ===================== 2. India: draw the crest on the India map ===================== */
+(() => {
+  const slide = document.querySelector('.slide.india'), over = slide.querySelector('.india-over');
+  const OFF = [380.1, 2014.4];   // karnataka.svg km → india.svg km (same Survey of India LCC projection)
+  const P = (lon, lat) => { const [x, y] = T.km(lon, lat); return [x + OFF[0], y + OFF[1]]; };
+  const crest = [[73.75, 20.9], [73.6, 19.8], [73.45, 19.0], [73.5, 18.6], ...KA_FEATURES.crest.map(p => [p[0], p[1]]), [77.0, 10.9], [77.2, 10.3], [77.1, 9.6], [77.25, 8.9], [77.45, 8.3]];
+  const states = [['Gujarat', 72.8, 22.3], ['Maharashtra', 75.9, 19.2], ['Goa', 73.2, 15.3], ['Karnataka', 76.3, 15.0, 'ka'], ['Kerala', 75.0, 10.3], ['Tamil Nadu', 78.9, 11.0]];
+  let built = false;
+  async function build() {
+    if (built) return; built = true;
+    await T.init();   // km() needs the relief header (projection origin), even with no 3D scene on this slide
+    let h = `<path class="crestline" pathLength="1" data-on="1" d="M${crest.map(p => P(...p).map(v => v.toFixed(0)).join(',')).join(' L')}"/>`;
+    const [sx, sy] = P(69.5, 14.0); h += `<text class="sea" x="${sx}" y="${sy}" text-anchor="middle" transform="rotate(-70 ${sx} ${sy})">ARABIAN SEA</text>`;
+    for (const [name, lon, lat, cls] of states) { const [x, y] = P(lon, lat); h += `<text class="st ${cls || ''}" data-on="${cls ? 3 : 2}" x="${x}" y="${y}" text-anchor="${name === 'Goa' ? 'end' : 'start'}">${name}</text>`; }
+    over.innerHTML = h;
+    const n = +(slide.dataset.at || 0);
+    over.querySelectorAll('[data-on]').forEach(e => e.classList.toggle('on', +e.dataset.on <= n));
+  }
+  slide.addEventListener('deck:enter', build);
+})();
+</script>
+</body>
+</html>

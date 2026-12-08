@@ -21,11 +21,17 @@ window.KA_FEATURES = {
     {"id": "brhills", "name": "BR Hills", "kn": "ಬಿಳಿಗಿರಿರಂಗನ ಬೆಟ್ಟ", "h": 1800, "at": [77.150, 12.000], "district": "Chamarajanagara", "noHeight": true}
   ],
   "passes": [
+    {"id": "chorla", "name": "Chorla ghat", "from": [74.45, 15.72], "via": [74.20, 15.64], "to": [74.05, 15.60], "link": "Belagavi – Goa (Sattari)"},
+    {"id": "anmod", "name": "Anmod ghat", "from": [74.55, 15.42], "via": [74.37, 15.43], "to": [74.22, 15.38], "link": "Belagavi/Dharwad – Goa (Mollem)"},
+    {"id": "anshi", "name": "Anshi ghat", "from": [74.62, 15.25], "via": [74.38, 14.99], "to": [74.18, 14.90], "link": "Dandeli – Karwar (Kadra)"},
+    {"id": "arebail", "name": "Arebail ghat", "from": [74.72, 14.96], "via": [74.56, 14.74], "to": [74.32, 14.66], "link": "Yellapura – Ankola · NH-52"},
+    {"id": "devimane", "name": "Devimane ghat", "from": [74.84, 14.62], "via": [74.60, 14.52], "to": [74.42, 14.43], "link": "Sirsi – Kumta"},
     {"id": "kollur", "name": "Kollur ghat", "from": [75.20, 13.95], "via": [74.905, 13.870], "to": [74.65, 13.80], "link": "Shivamogga – Byndoor"},
     {"id": "hulikal", "name": "Hulikal ghat", "from": [75.03, 13.86], "via": [74.985, 13.760], "to": [74.70, 13.63], "link": "Hosanagara – Kundapura"},
     {"id": "agumbe", "name": "Agumbe ghat", "from": [75.23, 13.69], "via": [75.090, 13.505], "to": [74.75, 13.34], "link": "Thirthahalli – Udupi"},
     {"id": "charmadi", "name": "Charmadi ghat", "from": [75.60, 13.13], "via": [75.452, 13.068], "to": [75.30, 12.98], "link": "Mudigere – Belthangady"},
     {"id": "shiradi", "name": "Shiradi ghat", "from": [75.79, 12.94], "via": [75.683, 12.782], "to": [75.45, 12.73], "link": "Sakleshpur – Gundya · NH-75"},
+    {"id": "bisle", "name": "Bisle ghat", "from": [75.78, 12.90], "via": [75.70, 12.72], "to": [75.61, 12.66], "link": "Sakleshpur – Kukke Subrahmanya"},
     {"id": "sampaje", "name": "Sampaje ghat", "from": [75.74, 12.42], "via": [75.598, 12.470], "to": [75.40, 12.56], "link": "Madikeri – Sullia · NH-275"}
   ],
   "coast": [
@@ -45,7 +51,20 @@ window.KA_FEATURES = {
     {"id": "vijayapura", "name": "Vijayapura", "at": [75.710, 16.830]},
     {"id": "udupi", "name": "Udupi", "at": [74.748, 13.341]},
     {"id": "tumakuru", "name": "Tumakuru", "at": [77.101, 13.340]},
-    {"id": "jog", "name": "Jog Falls", "at": [74.812, 14.229]}
+    {"id": "jog", "name": "Jog Falls", "at": [74.812, 14.229]},
+    {"id": "bhimgad", "name": "Bhimgad", "at": [74.37, 15.52]},
+    {"id": "amagaon", "name": "Amagaon", "at": [74.26, 15.57]},
+    {"id": "dandeli", "name": "Dandeli", "at": [74.62, 15.25]},
+    {"id": "yana", "name": "Yana", "at": [74.56, 14.57]},
+    {"id": "sirsi", "name": "Sirsi", "at": [74.84, 14.62]},
+    {"id": "ambuthirtha", "name": "Ambuthirtha", "at": [75.17, 13.75]},
+    {"id": "kemmangundi", "name": "Kemmangundi", "at": [75.754, 13.555]},
+    {"id": "gangamoola", "name": "Gangamoola", "at": [75.26, 13.24]},
+    {"id": "sakleshpur", "name": "Sakleshpur", "at": [75.78, 12.94]},
+    {"id": "kukke", "name": "Kukke Subrahmanya", "at": [75.61, 12.66]},
+    {"id": "madikeri", "name": "Madikeri", "at": [75.739, 12.42]},
+    {"id": "talakaveri", "name": "Talakaveri", "at": [75.49, 12.385]},
+    {"id": "brahmagiri", "name": "Brahmagiri", "at": [76.02, 11.95]}
   ],
   "crest": [
     [73.75, 18.10, 1200], [73.68, 17.30, 1150], [73.95, 16.55, 900], [74.12, 16.05, 820], [74.33, 15.62, 780],
@@ -80,10 +99,13 @@ window.KA_FEATURES = {
     {"id": "ghataprabha", "name": "Ghataprabha", "size": 1, "path": [[74.35, 16.00], [74.82, 16.17], [75.20, 16.20], [75.70, 16.25]]},
     {"id": "malaprabha", "name": "Malaprabha", "size": 1, "path": [[74.40, 15.65], [74.90, 15.75], [75.30, 15.95], [75.75, 16.10], [76.06, 16.20]]},
     {"id": "tungabhadra", "name": "Tungabhadra", "size": 3, "path": [[75.25, 13.42], [75.23, 13.69], [75.57, 13.93], [75.68, 13.97], [75.80, 14.51], [75.95, 14.90], [76.20, 15.18], [76.33, 15.27], [76.46, 15.33], [76.80, 15.55], [77.20, 15.85], [77.60, 15.92], [78.04, 15.85], [78.25, 16.00]]},
+    {"id": "tunga", "name": "Tunga", "size": 1, "path": [[75.26, 13.24], [75.20, 13.45], [75.23, 13.69], [75.45, 13.85], [75.57, 13.93]]},
+    {"id": "bhadra", "name": "Bhadra", "size": 1, "path": [[75.27, 13.22], [75.50, 13.35], [75.65, 13.52], [75.72, 13.78], [75.57, 13.93]]},
     {"id": "cauvery", "name": "Cauvery", "size": 3, "path": [[75.49, 12.39], [75.96, 12.46], [76.30, 12.45], [76.57, 12.42], [76.69, 12.42], [76.90, 12.21], [77.17, 12.29], [77.43, 12.27], [77.78, 12.12], [77.80, 11.80], [77.72, 11.34]]},
     {"id": "kabini", "name": "Kabini", "size": 1, "path": [[76.00, 11.75], [76.25, 11.95], [76.55, 12.10], [76.90, 12.21]]},
     {"id": "hemavathi", "name": "Hemavathi", "size": 1, "path": [[75.55, 13.15], [75.85, 12.95], [76.15, 12.85], [76.45, 12.65], [76.62, 12.45]]},
     {"id": "sharavathi", "name": "Sharavathi", "size": 1, "west": true, "path": [[75.10, 14.00], [74.95, 14.15], [74.81, 14.23], [74.60, 14.27], [74.47, 14.28]]},
+    {"id": "mahadayi", "name": "Mahadayi", "size": 1, "west": true, "path": [[74.37, 15.52], [74.25, 15.50], [74.10, 15.45], [73.95, 15.42]]},
     {"id": "kali", "name": "Kali", "size": 1, "west": true, "path": [[74.45, 15.30], [74.55, 15.10], [74.30, 14.98], [74.12, 14.84]]},
     {"id": "netravati", "name": "Netravati", "size": 1, "west": true, "path": [[75.45, 13.05], [75.20, 12.85], [74.95, 12.87], [74.85, 12.85]]},
     {"id": "pennar", "name": "Pennar", "size": 1, "path": [[77.68, 13.38], [77.60, 13.80], [77.55, 14.30], [77.70, 14.70]]},

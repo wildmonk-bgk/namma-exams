@@ -834,6 +834,7 @@
   window.Terrain3D = {
     add(id, cfg) { scenes[id] = cfg; const act = document.querySelector('.slide.active .terrain3d[data-scene="' + id + '"]'); if (act && !host) mount(act, +(act.closest('.slide').dataset.at || 0)); },
     mount, unmount, km, hAt, feature,
+    init,   // load the relief (and the projection origin km() needs) without showing a scene; resolves when ready
     show(el, n = 0) { return mount(el, n); },   // standalone pages (thumbnails, notes)
     get ready() { return ready; }, stats,
     renderNow() { if (host) frame(performance.now()); },
