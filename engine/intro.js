@@ -1,4 +1,4 @@
-/* Namma Exams intro: a 45-second motion-graphics opener about the teacher, played before the first slide of every
+/* Namma Exams intro: a 30-second motion-graphics opener about the teacher, played before the first slide of every
    lesson. Loaded by deck.js, which calls NammaIntro.setup(). The deck opens on a still "cold open" frame; the first
    tap on the stage (or the chapter timer's Start button) plays the intro with soft music, then the lesson's title
    slide appears. Band: "Play intro" / "Skip intro". Menu: play again, switch the intro off.
@@ -10,7 +10,7 @@
   const BRAND = new URL('../assets/brand/', ENGINE).href;
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: ENGINE + 'intro.css' }));
 
-  const END = 45.6;              // seconds: when the last scene starts fading to the title slide
+  const END = 30.6;              // seconds: when the last scene starts fading to the title slide
   let api = null, root = null, state = 'idle';    // idle | armed | playing
   let t0 = 0, raf = 0, cues = [], music = null, parts = null, playBtn = null, skipBtn = null, musicFile = null;
   const $ = (sel, from = root) => from.querySelector(sel);
@@ -40,9 +40,9 @@
           <div class="kick in" style="--d:.3s">Your teacher<span class="kn">ನಿಮ್ಮ ಶಿಕ್ಷಕ</span></div>
           <h1 class="name wipe" style="--d:.5s">Mohammed Yunus</h1>
           <div class="knn kn in" style="--d:1s">ಮೊಹಮ್ಮದ್ ಯೂನುಸ್</div>
-          <div class="line in" style="--d:1.4s"><b class="num" data-to="6">0</b>years teaching UPSC &amp; KAS aspirants</div>
+          <div class="line in" style="--d:1.3s"><b class="num" data-to="6">0</b>years teaching UPSC &amp; KAS aspirants</div>
           <div class="chips">
-            <span class="in pop" style="--d:2.6s">General Studies expert</span><span class="in pop" style="--d:2.9s">Economics</span><span class="in pop" style="--d:3.15s">Ecology</span><span class="in pop" style="--d:3.4s">Ethics</span><span class="in pop" style="--d:3.65s">Geography</span><span class="in pop" style="--d:3.9s">+ more</span>
+            <span class="in pop" style="--d:1.8s">General Studies expert</span><span class="in pop" style="--d:2s">Economics</span><span class="in pop" style="--d:2.2s">Ecology</span><span class="in pop" style="--d:2.4s">Ethics</span><span class="in pop" style="--d:2.6s">Geography</span><span class="in pop" style="--d:2.8s">+ more</span>
           </div>
         </div>
       </section>
@@ -50,10 +50,10 @@
       <section class="sc sC">
         <div class="kick in">My own journey<span class="kn">ನನ್ನ ಪ್ರಯಾಣ</span></div>
         <svg class="path" viewBox="0 0 1280 720"><path d="M 250 296 C 400 296, 480 296, 640 296 S 880 296, 1030 296"/></svg>
-        <div class="ms m1 in" style="--d:.5s"><b>UPSC Mains</b><span>attempted 3 times</span></div>
-        <div class="ms m2 in" style="--d:1.2s"><b>KAS Interview</b><span>2017 · 2024</span></div>
-        <div class="ms m3 in" style="--d:1.9s"><b>KAS 2026–27 Mains</b><span>writing now</span></div>
-        <div class="score in" style="--d:3.6s">
+        <div class="ms m1 in" style="--d:.4s"><b>UPSC Mains</b><span>attempted 3 times</span></div>
+        <div class="ms m2 in" style="--d:.8s"><b>KAS Interview</b><span>2017 · 2024</span></div>
+        <div class="ms m3 in" style="--d:1.2s"><b>KAS 2026–27 Mains</b><span>writing now</span></div>
+        <div class="score in" style="--d:2.2s">
           <div class="st">KAS 2026 Prelims · my marks</div>
           <img class="row" src="${BRAND}kas-2026-prelims.png" alt="">
           <div class="nums">
@@ -68,22 +68,22 @@
         <div class="kick in">My students<span class="kn">ನನ್ನ ವಿದ್ಯಾರ್ಥಿಗಳು</span></div>
         <div class="air in pop" style="--d:.3s"><small>All India Rank</small><b class="num" data-to="707">0</b><span>Swapnil Dongare · Civil Services 2022</span></div>
         <div class="tiles">
-          <div class="tile in from-r" style="--d:1.5s"><b class="num" data-to="6">0</b><span>writing the KAS 2026–27 Mains</span></div>
-          <div class="tile in from-r" style="--d:2.1s"><b class="num" data-to="2">0</b><span>in the UPSC Interview 2026</span></div>
-          <div class="tile in from-r" style="--d:2.7s"><b class="word">Many</b><span>cleared UPSC &amp; KAS Mains, IB, CAPF</span></div>
+          <div class="tile in from-r" style="--d:1s"><b class="num" data-to="6">0</b><span>writing the KAS 2026–27 Mains</span></div>
+          <div class="tile in from-r" style="--d:1.4s"><b class="num" data-to="2">0</b><span>in the UPSC Interview 2026</span></div>
+          <div class="tile in from-r" style="--d:1.8s"><b class="word">Many</b><span>cleared UPSC &amp; KAS Mains, IB, CAPF</span></div>
         </div>
       </section>
 
       <section class="sc sE">
         <div class="txt">
           <div class="kick in" style="--d:.2s">Author<span class="kn">ಲೇಖಕ</span></div>
-          <h2 class="in" style="--d:.6s">History of Modern India<span>and India since Independence · for the UPSC Mains</span></h2>
+          <h2 class="in" style="--d:.5s">History of Modern India<span>and India since Independence · for the UPSC Mains</span></h2>
           <ul>
-            <li class="in from-l" style="--d:1.5s">Question-and-answer format</li>
-            <li class="in from-l" style="--d:1.9s">Critical evaluation of events</li>
-            <li class="in from-l" style="--d:2.3s">Also for the History optional</li>
+            <li class="in from-l" style="--d:1.1s">Question-and-answer format</li>
+            <li class="in from-l" style="--d:1.4s">Critical evaluation of events</li>
+            <li class="in from-l" style="--d:1.7s">Also for the History optional</li>
           </ul>
-          <div class="amz in" style="--d:3.2s">On Amazon.in · link in the description</div>
+          <div class="amz in" style="--d:2.3s">On Amazon.in · link in the description</div>
         </div>
         <div class="book"><div class="bk"><img src="${BRAND}book-cover.jpg" alt=""><i class="shine"></i></div></div>
       </section>
@@ -95,7 +95,6 @@
       </section>
 
       <div class="host"><img src="${BRAND}yunus.png" alt=""><span>Mohammed Yunus</span></div>
-      <button type="button" class="skipcue">Skip intro <b>⏭</b><small>on YouTube: tap the next chapter</small></button>
       <i class="wb wb2"></i><i class="wb wb1"></i>
       <div class="imark"><img src="${ENGINE}icons/mark.png" alt="">Namma Exams <span class="kn">(ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್)</span></div>`;
     return r;
@@ -119,19 +118,19 @@
   }
   function plan() {
     cues = [];
-    scene('sA', 0, 5.2);
-    scene('sB', 6.1, 14.8);
-    at(7.6, () => count($('.sB .num'), .9));
-    at(16, () => $('.host').classList.add('on'));
-    scene('sC', 15.7, 24.8);
-    at(20, () => $('.sC .nums').querySelectorAll('.num').forEach(b => count(b, 1.3)));
-    scene('sD', 25.7, 33.9);
-    at(26.1, () => { count($('.sD .air .num'), 1.4); parts.burst(90); });
-    at(27.4, () => count($('.sD .tiles .num'), .8));
-    at(28, () => count($('.sD .tiles .tile:nth-child(2) .num'), .8));
-    scene('sE', 34.8, 42.4);
-    at(42.2, () => $('.host').classList.remove('on'));
-    scene('sF', 43.3, END + 1);
+    scene('sA', 0, 3.6);
+    scene('sB', 4.2, 9.8);
+    at(5.6, () => count($('.sB .num'), .9));
+    at(10.6, () => $('.host').classList.add('on'));
+    scene('sC', 10.4, 16.4);
+    at(13.2, () => $('.sC .nums').querySelectorAll('.num').forEach(b => count(b, 1.2)));
+    scene('sD', 17, 22);
+    at(17.4, () => { count($('.sD .air .num'), 1.3); parts.burst(90); });
+    at(18.2, () => count($('.sD .tiles .num'), .8));
+    at(18.6, () => count($('.sD .tiles .tile:nth-child(2) .num'), .8));
+    scene('sE', 22.6, 27.6);
+    at(27.4, () => $('.host').classList.remove('on'));
+    scene('sF', 28.2, END + 1);
     at(END, () => finish());
     cues.sort((a, b) => a.t - b.t);
   }
@@ -206,7 +205,7 @@
         master.gain.linearRampToValueAtTime(.55, t + 1.8);
         master.gain.setValueAtTime(.55, t + END - 2.6);
         master.gain.linearRampToValueAtTime(0, t + END + .4);
-        [...CH, ...CH.slice(0, 4)].forEach((ch, i) => {      // 12 chords × 4 s cover the 45 s
+        CH.forEach((ch, i) => {      // 8 chords × 4 s cover the 30 s
           const c0 = t + i * 4;
           ch.forEach(m => { note(m - 12, c0, 4.6, { type: 'triangle', gain: .05, detune: -5, attack: 1.4, release: 1.6 }); note(m - 12, c0, 4.6, { type: 'triangle', gain: .05, detune: 6, attack: 1.4, release: 1.6 }); });
           note(ch[0] - 24, c0, 3.9, { type: 'sine', gain: .14, attack: .4, release: .8 });
@@ -326,7 +325,7 @@
       a.stage.append(root);
       // The first tap on the stage plays the intro; while it plays, taps do nothing (the band has Skip).
       root.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.button > 0) return; if (state === 'armed') { e.preventDefault(); play(); } });
-      root.addEventListener('pointerup', e => { e.stopPropagation(); if (e.target.closest('.skipcue') && state === 'playing') skip(); });
+      root.addEventListener('pointerup', e => e.stopPropagation());
       addEventListener('keydown', e => {
         if (state === 'idle' || e.metaKey || e.ctrlKey) return;
         const nav = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'Enter', 'PageDown', 'PageUp', 'Home', 'End', 'Backspace'];
@@ -335,7 +334,7 @@
         if (nav.includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
       }, true);
       const nav = a.band.querySelector('.nav');
-      playBtn = a.button('▶ Play intro', 'Play the 45-second intro (or tap the stage)', play, 'intro-btn');
+      playBtn = a.button('▶ Play intro', 'Play the 30-second intro (or tap the stage)', play, 'intro-btn');
       skipBtn = a.button('Skip intro', 'Skip the intro (Esc)', skip, 'intro-btn skip');
       nav.append(playBtn, skipBtn);
       playBtn.hidden = skipBtn.hidden = true;

@@ -1480,7 +1480,7 @@
   }
   function savePrefs() { try { localStorage.setItem('nammaPrefs', JSON.stringify(pref)); } catch (_) {} }
 
-  /* ---------- Intro: the 45-second opener (engine/intro.js) ----------
+  /* ---------- Intro: the 30-second opener (engine/intro.js) ----------
      The deck opens on its cold-open frame when it starts at slide 1 and the intro is switched on. The first tap on the
      stage, or the chapter timer's Start, plays it; the title slide then enters afresh. It logs as the chapter "Intro". */
   function setupIntro() {
