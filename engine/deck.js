@@ -269,6 +269,7 @@
         btn.textContent = c ? '+' : '–'; btn.title = c ? 'Open this box' : 'Collapse this box';
       }, 'box-toggle');
       box.append(pill, btn);
+      box.dataset.box = '';   // a finger (or the Pencil in Hand mode) can drag the card anywhere on the slide
     }
   }
 
@@ -715,6 +716,21 @@
         else { view.z = z; view.x = cx - pinch.sx * z; view.y = cy - pinch.sy * z; applyView(); }
         return;
       }
+      // One finger on a caption card moves the card (a tap still turns the page or collapses it)
+      const box = !live && touches.size === 1 && !g.ignore && !g.multi && g.target.closest?.('[data-box]');
+      if (box && !g.target.closest('.box-toggle')) {
+        if (g.drag || Math.hypot(e.clientX - g.x, e.clientY - g.y) > TAP_SLOP) {
+          const k = scale * view.z;
+          if (!g.drag) {
+            const t = (box.style.translate || '0px 0px').split(' ').map(parseFloat), sr = stage.getBoundingClientRect(), br = box.getBoundingClientRect();
+            const x0 = t[0] || 0, y0 = t[1] || 0, l = (br.left - sr.left) / k - x0, tp = (br.top - sr.top) / k - y0;   // the card's own place, in stage px
+            g.drag = { box, x0, y0, min: [-l, -tp], max: [W - l - br.width / k, H - tp - br.height / k] };          // keep it on the stage
+          }
+          const d = g.drag;
+          box.style.translate = `${clamp(d.x0 + (e.clientX - g.x) / k, d.min[0], d.max[0])}px ${clamp(d.y0 + (e.clientY - g.y) / k, d.min[1], d.max[1])}px`;
+        }
+        return;
+      }
       // One finger on a zoomed slide pans it (a tap still turns the page)
       if (!live && view.z > 1 && touches.size === 1 && !g.ignore && !g.target.closest?.('[data-orbit]')) {
         if (g.panned || Math.hypot(e.clientX - g.x, e.clientY - g.y) > TAP_SLOP) {
@@ -744,7 +760,7 @@
     if (!g) return;
     touches.delete(e.pointerId);
     if (pinch && pinch.ids.includes(e.pointerId)) pinch = null;
-    if (g.ignore || g.multi || g.panned || (live && live.type === 'pen')) return;
+    if (g.ignore || g.multi || g.panned || g.drag || (live && live.type === 'pen')) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (g.target.closest?.('[data-orbit]') && Math.hypot(dx, dy) > TAP_SLOP) return;   // a drag on a 3D scene turns it
     if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > 1.5 * Math.abs(dy)) { dx < 0 ? next() : prev(); return; }
