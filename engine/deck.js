@@ -94,6 +94,7 @@
 
   async function init() {
     if (!window.PerfectFreehand) await loadScript(ENGINE + 'perfect-freehand.js');
+    if (!window.NammaIntro) await loadScript(ENGINE + 'intro.js');
     await includeSvgs();
     slides = [...deckEl.querySelectorAll(':scope > .slide')];
     assignIds();
@@ -113,6 +114,7 @@
     addEventListener('orientationchange', () => setTimeout(layout, 300));
     bindInput();
     go(hashSlide(), 0);
+    setupIntro();
     addEventListener('hashchange', () => { const i = hashSlide(); if (i !== cur) go(i, 0); });
     document.fonts?.ready.then(() => { inkDirty = true; requestDraw(); });
     watchForUpdates();
@@ -278,6 +280,7 @@
      Offending elements get a red outline until the next check. */
   async function checkLayout() {
     const startSlide = cur, startStep = step, problems = [];
+    window.NammaIntro?.skip();
     resetView();
     stage.classList.add('layout-checking');   // hides the collapse buttons, which sit on the corner outside their box
     document.querySelectorAll('.layout-bad').forEach(e => e.classList.remove('layout-bad'));
@@ -625,6 +628,8 @@
     const de = document.documentElement;
     if ((de.requestFullscreen || de.webkitRequestFullscreen) && !navigator.standalone) act('Full screen', () => { closeMenu(); toggleFullscreen(); });
     act('Safe-zone guides', b => { stage.classList.toggle('show-guides'); b.classList.toggle('on', stage.classList.contains('show-guides')); });
+    act('Play intro', () => { closeMenu(); window.NammaIntro?.play(); });
+    act('Intro at start: ' + (pref.intro === false ? 'off' : 'on'), b => { pref.intro = pref.intro === false; savePrefs(); b.textContent = 'Intro at start: ' + (pref.intro ? 'on' : 'off'); });
     act('Reset chapter timer', () => { if (!rec || confirm('Reset the chapter timer?')) { closeMenu(); resetTimer(); } });
     act('Clear all ink in this lesson', () => {
       if (!confirm('Clear the ink on every page of this lesson? This cannot be undone.')) return;
@@ -1467,16 +1472,39 @@
   }
   function savePrefs() { try { localStorage.setItem('nammaPrefs', JSON.stringify(pref)); } catch (_) {} }
 
+  /* ---------- Intro: the 45-second opener (engine/intro.js) ----------
+     The deck opens on its cold-open frame when it starts at slide 1 and the intro is switched on. The first tap on the
+     stage, or the chapter timer's Start, plays it; the title slide then enters afresh. It logs as the chapter "Intro". */
+  function setupIntro() {
+    if (!window.NammaIntro) return;
+    NammaIntro.setup({
+      stage, band: bandBottom, button,
+      auto: hashSlide() === 0 && pref.intro !== false,
+      lessonTitle: () => { const h = slides[0]?.querySelector('h1'); return h ? h.innerHTML : esc(document.title); },
+      onStart: logIntro,
+      onEnd: () => { const s = slides[cur]; if (!s) return; logChapter(); s.dispatchEvent(new CustomEvent('deck:enter', { bubbles: true, detail: { step } })); },
+    });
+  }
+
+  function logIntro() {
+    if (!rec || rec.log.some(c => c.id === 'intro')) return;
+    rec.log.push({ id: 'intro', t: Math.round((Date.now() - rec.start) / 1000), title: 'Intro' });
+    saveChapters();
+  }
+
   /* ---------- Chapter timer: tap Start when recording begins; logs when each page first appears ---------- */
   function startTimer() {
     rec = { start: Date.now(), log: [] };
-    logChapter();
+    const intro = window.NammaIntro;
+    if (intro?.armed) intro.play();           // Start also plays the intro, which logs itself at 0:00
+    else if (intro?.busy) logIntro();         // already playing (tapped on the stage first): it still opens the chapters
+    else logChapter();
     showTimer();
   }
   function resetTimer() { rec = null; try { sessionStorage.removeItem(chapterKey); } catch (_) {} showTimer(); }
   function logChapter() {
     const id = pageId();
-    if (!rec || !id || rec.log.some(c => c.id === id)) return;
+    if (!rec || !id || rec.log.some(c => c.id === id) || window.NammaIntro?.busy) return;
     rec.log.push({ id, t: Math.round((Date.now() - rec.start) / 1000), title: chapterTitle(slides[cur]) });
     try { sessionStorage.setItem(chapterKey, JSON.stringify(rec)); } catch (_) {}
     saveChapters();
@@ -1552,7 +1580,7 @@
   /* ---------- Updates: notice a newly published version and offer a reload ---------- */
   function watchForUpdates() {
     if (!/^https?:$/.test(location.protocol)) return;
-    const urls = [location.pathname, ENGINE + 'deck.js', ENGINE + 'deck.css'];
+    const urls = [location.pathname, ENGINE + 'deck.js', ENGINE + 'deck.css', ENGINE + 'intro.js'];
     const stamp = u => fetch(u, { method: 'HEAD', cache: 'no-store' })
       .then(r => r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || '') : '').catch(() => '');
     let base = null;
@@ -1598,7 +1626,7 @@
       btn.disabled = true; btn.classList.remove('done', 'fail');
       const base = new URL('./', location.href);
       const core = ['', 'index.html', 'manifest.webmanifest', 'sw.js', 'engine/deck.css', 'engine/deck.js', 'engine/perfect-freehand.js', 'engine/youtube.js',
-        'engine/terrain3d.js', 'engine/icons/mark.png', 'engine/icons/icon-180.png', 'engine/icons/icon-512.png',
+        'engine/terrain3d.js', 'engine/intro.js', 'engine/intro.css', 'assets/brand/logo.png', 'assets/brand/yunus.png', 'assets/brand/book-cover.jpg', 'assets/brand/kas-2026-prelims.png', 'engine/icons/mark.png', 'engine/icons/icon-180.png', 'engine/icons/icon-512.png',
         'assets/maps/karnataka.svg', 'assets/maps/india.svg', 'assets/maps/karnataka-features.js', 'assets/maps/karnataka-relief.bin', 'assets/maps/karnataka-districts.js'];
       const queue = new Set(core.map(u => new URL(u, base).href));
       const lessons = new Set();
