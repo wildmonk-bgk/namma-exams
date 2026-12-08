@@ -94,7 +94,7 @@
         <div class="go in" style="--d:.9s">Let's begin · ಪ್ರಾರಂಭಿಸೋಣ</div>
       </section>
 
-      <div class="host"><img src="${BRAND}yunus.png" alt=""><span>Mohammed Yunus</span></div>
+      <div class="host"><i class="pic"><img src="${BRAND}yunus.png" alt=""></i><span>Mohammed Yunus</span></div>
       <i class="wb wb2"></i><i class="wb wb1"></i>
       <div class="imark"><img src="${ENGINE}icons/mark.png" alt="">Namma Exams <span class="kn">(ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್)</span></div>`;
     return r;
