@@ -1,10 +1,10 @@
 /* Offline support for all decks. Network first (so edits show up), cache as fallback.
    Every file a deck loads is cached the first time it is opened online. */
-const CACHE = 'namma-exams-v18';
+const CACHE = 'namma-exams-v19';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './engine/deck.css', './engine/deck.js', './engine/perfect-freehand.js', './engine/youtube.js', './engine/terrain3d.js',
-  './engine/intro.js', './engine/intro.css', './assets/brand/logo.png', './assets/brand/yunus.png', './assets/brand/book-cover.jpg', './assets/brand/kas-2026-prelims.png',
+  './engine/intro.js', './engine/intro.css', './engine/cta.js', './engine/cta.css', './assets/brand/logo.png', './assets/brand/yunus.png', './assets/brand/book-cover.jpg', './assets/brand/kas-2026-prelims.png',
   './assets/maps/karnataka.svg', './assets/maps/karnataka-features.js', './assets/maps/karnataka-relief.bin', './assets/maps/karnataka-districts.js',
   './engine/icons/mark.png', './engine/icons/icon-180.png', './engine/icons/icon-512.png',
 ];

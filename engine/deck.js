@@ -95,6 +95,7 @@
   async function init() {
     if (!window.PerfectFreehand) await loadScript(ENGINE + 'perfect-freehand.js');
     if (!window.NammaIntro) await loadScript(ENGINE + 'intro.js');
+    if (!window.NammaCta) await loadScript(ENGINE + 'cta.js');
     await includeSvgs();
     slides = [...deckEl.querySelectorAll(':scope > .slide')];
     assignIds();
@@ -177,6 +178,13 @@
   function prepSlide(s) {
     if (s._prepped) return;
     s._prepped = true;
+    // Every end card gets Like · Subscribe · Share under the channel details; it plays (with soft sounds) on entry.
+    if (s.classList.contains('end') && window.NammaCta && !s.querySelector('.cta')) {
+      const row = NammaCta.build(s.querySelector('.left') || s);
+      row.dataset.noCollapse = '';
+      s.addEventListener('deck:enter', () => { if (!stage.classList.contains('layout-checking')) setTimeout(() => NammaCta.play(row, { sound: true }), 500); });
+      s.addEventListener('deck:leave', () => row.classList.remove('play'));
+    }
     if (!s.querySelector(':scope > .brand-mark')) {
       s.append(el('div', 'brand-mark', `<img src="${ENGINE}icons/mark.png" alt=""><span>Namma Exams <span class="kn">(ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್)</span></span>`));
     }
@@ -1626,7 +1634,7 @@
       btn.disabled = true; btn.classList.remove('done', 'fail');
       const base = new URL('./', location.href);
       const core = ['', 'index.html', 'manifest.webmanifest', 'sw.js', 'engine/deck.css', 'engine/deck.js', 'engine/perfect-freehand.js', 'engine/youtube.js',
-        'engine/terrain3d.js', 'engine/intro.js', 'engine/intro.css', 'assets/brand/logo.png', 'assets/brand/yunus.png', 'assets/brand/book-cover.jpg', 'assets/brand/kas-2026-prelims.png', 'engine/icons/mark.png', 'engine/icons/icon-180.png', 'engine/icons/icon-512.png',
+        'engine/terrain3d.js', 'engine/intro.js', 'engine/intro.css', 'engine/cta.js', 'engine/cta.css', 'assets/brand/logo.png', 'assets/brand/yunus.png', 'assets/brand/book-cover.jpg', 'assets/brand/kas-2026-prelims.png', 'engine/icons/mark.png', 'engine/icons/icon-180.png', 'engine/icons/icon-512.png',
         'assets/maps/karnataka.svg', 'assets/maps/india.svg', 'assets/maps/karnataka-features.js', 'assets/maps/karnataka-relief.bin', 'assets/maps/karnataka-districts.js'];
       const queue = new Set(core.map(u => new URL(u, base).href));
       const lessons = new Set();

@@ -1,0 +1,48 @@
+/* Namma Exams call-to-action: Like · Subscribe · Share (engine/cta.js).
+   Three pills rise in, a soft tap lands on each in turn, then they stay. Used on every end card and rendered to
+   video (engine/stickers/) for editing. All motion is keyframes with absolute delays, so the render page can seek. */
+.cta { display: flex; gap: 16px; align-items: center; font-family: var(--font); --cta-dark: #0D1015; --cta-y: var(--brand-yellow); }
+.cta-pill {
+  position: relative; display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 26px 0 18px; box-sizing: border-box;
+  border-radius: 999px; background: rgba(13,16,21,.88); color: #fff; border: 2px solid rgba(255,255,255,.22);
+  font-size: 26px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; opacity: 0; transform: translateY(44px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+}
+.cta-pill .ic { display: block; width: 34px; height: 34px; flex: none; }
+.cta-pill .ic svg { display: block; width: 100%; height: 100%; }
+.cta-pill .tap { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 4px solid var(--cta-y); opacity: 0; pointer-events: none; }
+.cta-pill .plus { position: absolute; left: 20px; top: -4px; font-size: 24px; font-weight: 800; color: var(--cta-y); opacity: 0; }
+.cta-pill .tick { position: absolute; right: 10px; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: #0D1015; color: var(--cta-y); font-size: 14px; line-height: 20px; text-align: center; font-weight: 800; opacity: 0; transform: scale(0); }
+
+/* the sequence: delays are absolute from .play */
+.cta.play .like  { animation: ctaRise .8s cubic-bezier(.16, 1, .3, 1) 0s both, ctaPress .4s ease 1s both, ctaFill .35s ease 1.05s forwards; }
+.cta.play .sub   { animation: ctaRise .8s cubic-bezier(.16, 1, .3, 1) .16s both, ctaPress .4s ease 2.3s both, ctaFill .35s ease 2.35s forwards; }
+.cta.play .share { animation: ctaRise .8s cubic-bezier(.16, 1, .3, 1) .32s both, ctaPress .4s ease 3.8s both, ctaFill .35s ease 3.85s forwards; }
+.cta.play .like .tap  { animation: ctaTap .7s ease-out 1s both; }
+.cta.play .sub .tap   { animation: ctaTap .7s ease-out 2.3s both; }
+.cta.play .share .tap { animation: ctaTap .7s ease-out 3.8s both; }
+.cta.play .like .ic   { animation: ctaPop .6s cubic-bezier(.3, 1.6, .4, 1) 1.05s both; }
+.cta.play .like .plus { animation: ctaPlus 1s ease-out 1.1s both; }
+.cta.play .sub .ic    { animation: ctaBell .9s ease-in-out 2.4s both; transform-origin: 50% 12%; }
+.cta.play .sub .tick  { animation: ctaTick .5s cubic-bezier(.3, 1.6, .4, 1) 2.5s both; }
+.cta.play .share .ic  { animation: ctaFly 1s cubic-bezier(.4, 0, .2, 1) 3.85s both; }
+.cta.play.exit .cta-pill { animation-name: ctaRise, ctaPress, ctaFill, ctaSink; animation-duration: .8s, .4s, .35s, .5s; animation-timing-function: cubic-bezier(.16, 1, .3, 1), ease, ease, ease-in; animation-fill-mode: both, both, forwards, forwards; }
+.cta.play.exit .like  { animation-delay: 0s, 1s, 1.05s, 6s; }
+.cta.play.exit .sub   { animation-delay: .16s, 2.3s, 2.35s, 6.1s; }
+.cta.play.exit .share { animation-delay: .32s, 3.8s, 3.85s, 6.2s; }
+
+@keyframes ctaRise { from { opacity: 0; transform: translateY(44px); } to { opacity: 1; transform: none; } }
+@keyframes ctaPress { 0% { transform: none; } 35% { transform: scale(.93); } 100% { transform: none; } }
+@keyframes ctaFill { to { background: var(--cta-y); color: var(--cta-dark); border-color: var(--cta-y); } }
+@keyframes ctaTap { 0% { opacity: 0; transform: scale(.4); } 8% { opacity: .9; transform: scale(.5); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes ctaPop { 0% { transform: scale(1); } 40% { transform: scale(1.45) rotate(-12deg); } 100% { transform: none; } }
+@keyframes ctaPlus { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+@keyframes ctaBell { 0% { transform: rotate(0); } 20% { transform: rotate(22deg); } 40% { transform: rotate(-18deg); } 60% { transform: rotate(12deg); } 80% { transform: rotate(-6deg); } 100% { transform: rotate(0); } }
+@keyframes ctaTick { to { opacity: 1; transform: scale(1); } }
+@keyframes ctaFly { 0% { transform: none; opacity: 1; } 45% { transform: translate(22px, -22px); opacity: 0; } 50% { transform: translate(-14px, 14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes ctaSink { to { opacity: 0; transform: translateY(40px); } }
+
+/* on the end card: under the channel details, left half only (the right half stays free for YouTube's end screen) */
+.slide.end .cta { margin-top: 34px; }
+.slide.end .cta-pill { height: 58px; font-size: 24px; padding: 0 22px 0 16px; gap: 10px; }
+.slide.end .cta-pill .ic { width: 30px; height: 30px; }

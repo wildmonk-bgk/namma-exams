@@ -95,6 +95,7 @@
       </section>
 
       <div class="host"><img src="${BRAND}yunus.png" alt=""><span>Mohammed Yunus</span></div>
+      <button type="button" class="skipcue">Skip intro <b>⏭</b><small>on YouTube: tap the next chapter</small></button>
       <i class="wb wb2"></i><i class="wb wb1"></i>
       <div class="imark"><img src="${ENGINE}icons/mark.png" alt="">Namma Exams <span class="kn">(ನಮ್ಮ ಎಕ್ಸಾಮ್ಸ್)</span></div>`;
     return r;
@@ -260,6 +261,7 @@
     if (state === 'playing') return;
     if (state === 'idle') { root.hidden = false; document.body.classList.add('intro-on'); if (!parts) parts = particles($('.ip')); }
     root.classList.remove('armed', 'fade');
+    root.classList.add('playing');
     root.querySelectorAll('.sc').forEach(s => s.classList.remove('on', 'out'));
     root.querySelectorAll('.num').forEach(b => { b.textContent = '0'; });
     $('.host').classList.remove('on');
@@ -280,6 +282,7 @@
   function skip() { if (state === 'playing') end(true); else if (state === 'armed') { state = 'idle'; hide(); api.onEnd?.(); } }
   function end(fast) {
     state = 'idle';
+    root.classList.remove('playing');
     try { music?.stop(fast); } catch (_) {}
     music = null;
     showButtons();
@@ -293,7 +296,7 @@
   function hide() {
     if (state !== 'idle') return;
     root.hidden = true;
-    root.classList.remove('fade', 'armed', 'cleared');
+    root.classList.remove('fade', 'armed', 'cleared', 'playing');
     root.querySelectorAll('.wb').forEach(b => b.classList.remove('cover', 'leave'));
     root.querySelectorAll('.sc').forEach(s => s.classList.remove('on', 'out'));
     document.body.classList.remove('intro-on');
@@ -323,7 +326,7 @@
       a.stage.append(root);
       // The first tap on the stage plays the intro; while it plays, taps do nothing (the band has Skip).
       root.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.button > 0) return; if (state === 'armed') { e.preventDefault(); play(); } });
-      root.addEventListener('pointerup', e => e.stopPropagation());
+      root.addEventListener('pointerup', e => { e.stopPropagation(); if (e.target.closest('.skipcue') && state === 'playing') skip(); });
       addEventListener('keydown', e => {
         if (state === 'idle' || e.metaKey || e.ctrlKey) return;
         const nav = ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'Enter', 'PageDown', 'PageUp', 'Home', 'End', 'Backspace'];

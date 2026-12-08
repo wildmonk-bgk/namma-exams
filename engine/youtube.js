@@ -29,7 +29,7 @@
         const note = saved
           ? `Chapters from the recording on ${new Date(saved.recorded).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} (${saved.count}).` + (saved.count < 3 ? ' YouTube needs at least 3.' : '')
           : 'No chapters saved on this device yet. Tap Start on the deck’s chapter timer when you record, then reopen this page.';
-        page.append(card(label, saved ? text.replace(PLACEHOLDER, saved.text) : text, note, !saved || saved.count < 3));
+        page.append(card(label, saved ? text.replace(PLACEHOLDER, saved.text + skipLine(saved.text)) : text, note, !saved || saved.count < 3));
       } else {
         page.append(card(label, text));
       }
@@ -49,6 +49,14 @@
       parts.push([label, body]);
     }
     return { name: name.trim(), parts };
+  }
+
+  // After an "Intro" chapter, a timestamp link that takes viewers straight to the lesson (YouTube makes it clickable).
+  function skipLine(chapters) {
+    const lines = chapters.split('\n');
+    if (lines.length < 2 || !/^0:00 Intro$/i.test(lines[0].trim())) return '';
+    const t = lines[1].trim().split(' ')[0];
+    return `\n\n⏭ Skip the intro, go straight to the lesson: ${t}`;
   }
 
   function savedChapters() {

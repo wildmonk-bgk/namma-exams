@@ -16,6 +16,8 @@ engine/notes.js
 engine/mcq.css
 engine/make-*.sh
 engine/thumbnail.html
+engine/stickers/
+assets/video/
 **/notes.html
 **/notes.pdf
 **/mcq.html
